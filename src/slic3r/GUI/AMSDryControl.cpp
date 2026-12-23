@@ -536,7 +536,7 @@ wxBoxSizer* AMSDryCtrWin::create_normal_state_panel(wxPanel* parent)
         _L("Start"),
         AMS_CONTROL_BRAND_COLOUR,  // Background color - green
         AMS_CONTROL_BRAND_COLOUR,  // Border color - green
-        wxColour("#FFFFFE")        // Text color - white
+        wxColour("#FEFEFE")        // Text color - white
     );
 
     m_next_button->Bind(wxEVT_COMMAND_BUTTON_CLICKED, [this](wxCommandEvent& event) {
@@ -786,7 +786,7 @@ wxBoxSizer* AMSDryCtrWin::create_guide_right_section(wxPanel* parent)
         _L("Start"),
         AMS_CONTROL_BRAND_COLOUR,  // Background color - green
         AMS_CONTROL_BRAND_COLOUR,  // Border color - green
-        wxColour("#FFFFFE")        // Text color - white
+        wxColour("#FEFEFE")        // Text color - white
     );
 
     m_start_button->Bind(wxEVT_COMMAND_BUTTON_CLICKED, [this](wxCommandEvent& event) {

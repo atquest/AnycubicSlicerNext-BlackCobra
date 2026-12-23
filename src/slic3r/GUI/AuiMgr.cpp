@@ -4,6 +4,7 @@
 #ifdef __WXGTK__
 #include "LinuxDisplayBackend.hpp"
 #endif
+#include "Widgets/StateColor.hpp"
 
 #include <wx/aui/dockart.h>
 #include <wx/aui/floatpane.h>
@@ -75,7 +76,7 @@ void AuiMgr::init(wxWindow* window)
 void AuiMgr::apply_color_mode()
 {
     const bool     is_dark    = wxGetApp().dark_mode();
-    const wxColour sash_color = is_dark ? wxColour(38, 46, 48) : wxColour(206, 206, 206);
+    const wxColour sash_color = StateColor::themeColorFor(wxColour("#CECECE"), is_dark);
     GetArtProvider()->SetColour(wxAUI_DOCKART_INACTIVE_CAPTION_COLOUR, sash_color);
     GetArtProvider()->SetColour(wxAUI_DOCKART_INACTIVE_CAPTION_TEXT_COLOUR, *wxWHITE);
     GetArtProvider()->SetColour(wxAUI_DOCKART_SASH_COLOUR, sash_color);

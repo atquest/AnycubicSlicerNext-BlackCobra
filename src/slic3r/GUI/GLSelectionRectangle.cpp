@@ -1,4 +1,5 @@
 #include "GLSelectionRectangle.hpp"
+#include "ImGuiWrapper.hpp"
 #include "Camera.hpp"
 #include "CameraUtils.hpp"
 #include "3DScene.hpp"
@@ -182,7 +183,7 @@ namespace GUI {
             }
 #endif // !SLIC3R_OPENGL_ES
 
-            m_rectangle.set_color(ColorRGBA::ORCA()); // ORCA: use orca color for selection rectangle
+            m_rectangle.set_color(ImGuiWrapper::from_ImVec4(ImGuiWrapper::COL_ORCA)); // ORCA: use orca color for selection rectangle
             m_rectangle.render();
             shader->stop_using();
         }

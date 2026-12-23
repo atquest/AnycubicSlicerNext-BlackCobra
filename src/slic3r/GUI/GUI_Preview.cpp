@@ -678,8 +678,8 @@ void Preview::load_print_as_fff(bool keep_z_range, bool only_gcode)
     }
 
     //BBS: support preview gcode directly even if no slicing
-    bool directly_preview = print->is_step_done(psGCodeExport) && !m_gcode_result->moves.empty();
-    BOOST_LOG_TRIVIAL(debug) << __FUNCTION__ << boost::format(": directly_preview: %1%, gcode_result moves %2%, has_layers %3%") % directly_preview % m_gcode_result->moves.size() %has_layers;
+    bool directly_preview = print->is_step_done(psGCodeExport) && m_gcode_result->has_moves();
+    BOOST_LOG_TRIVIAL(debug) << __FUNCTION__ << boost::format(": directly_preview: %1%, gcode_result moves %2%, has_layers %3%") % directly_preview % m_gcode_result->moves_count() %has_layers;
     if (wxGetApp().is_editor() && !has_layers && !directly_preview) {
         show_sliders(false);
         m_canvas_widget->Refresh();
@@ -690,7 +690,7 @@ void Preview::load_print_as_fff(bool keep_z_range, bool only_gcode)
         keep_z_range = false;
 
     libvgcode::EViewType gcode_view_type = m_canvas->get_gcode_view_type();
-    const bool gcode_preview_data_valid = !m_gcode_result->moves.empty();
+    const bool gcode_preview_data_valid = m_gcode_result->has_moves();
     const bool is_pregcode_preview = !gcode_preview_data_valid && wxGetApp().is_editor();
 
     const std::vector<std::string> tool_colors = wxGetApp().plater()->get_extruder_colors_from_plater_config(m_gcode_result);
@@ -710,7 +710,7 @@ void Preview::load_print_as_fff(bool keep_z_range, bool only_gcode)
         if (gcode_preview_data_valid && (is_slice_result_valid || only_gcode)) {
             // Load the real G-code preview.
             //BBS: add more log
-            BOOST_LOG_TRIVIAL(debug) << __FUNCTION__ << boost::format(": will load gcode_preview from result, moves count %1%") % m_gcode_result->moves.size();
+            BOOST_LOG_TRIVIAL(debug) << __FUNCTION__ << boost::format(": will load gcode_preview from result, moves count %1%") % m_gcode_result->moves_count();
             //BBS: add only gcode mode
             m_canvas->load_gcode_preview(*m_gcode_result, tool_colors, color_print_colors, only_gcode);
             // the view type may have been changed by the call m_canvas->load_gcode_preview()

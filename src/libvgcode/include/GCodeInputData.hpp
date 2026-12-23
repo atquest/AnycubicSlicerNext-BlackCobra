@@ -6,7 +6,6 @@
 #define VGCODE_GCODEINPUTDATA_HPP
 
 #include "PathVertex.hpp"
-#include <vector>
 #include "Types.hpp"
 
 namespace libvgcode {
@@ -22,7 +21,7 @@ struct GCodeInputData
     // List of path vertices (gcode moves)
     // See: PathVertex
     //
-    std::vector<PathVertex> vertices;
+    PathVertices vertices;
     //
     // Palette for extruders colors
     //

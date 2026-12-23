@@ -37,6 +37,9 @@ public:
     static void SetDarkMode(bool dark);
 
     static std::map<wxColour, wxColour> const & GetDarkMap();
+    // The color on screen for a color as the source code names it.
+    static wxColour themeColorFor(wxColour const &color, bool dark);
+    // The same for the theme in use. In spite of its name it applies to the light theme as well.
     static wxColour darkModeColorFor(wxColour const &color);
     static wxColour lightModeColorFor(wxColour const &color);
 

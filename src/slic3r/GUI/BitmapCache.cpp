@@ -4,18 +4,22 @@
 #include "../Utils/MacDarkMode.hpp"
 #include "GUI.hpp"
 #include "GUI_Utils.hpp"
+#include "Widgets/StateColor.hpp"
 
 #include <algorithm>
+#include <boost/algorithm/string/predicate.hpp>
 #include <boost/algorithm/string/replace.hpp>
 #include <boost/nowide/cstdio.hpp>
-#include <boost/filesystem.hpp>
+#include <boost/filesystem/operations.hpp>
 #include <utility>
 #include <string>
 #include <wx/image.h>
 #include <cstddef>
 #include <wx/dcmemory.h>
+#include <wx/colour.h>
 #include <wx/gdicmn.h>
 #include <map>
+#include <set>
 #include <cstdio>
 #include <cstdlib>
 #include "libslic3r/LocalesUtils.hpp"
@@ -286,6 +290,55 @@ wxBitmap* BitmapCache::load_png(const std::string &bitmap_name, unsigned width, 
     return this->insert(bitmap_key, wxImage_to_wxBitmap_with_alpha(std::move(image)));
 }
 
+static std::string theme_hex(const char* name, bool dark_mode)
+{
+    return StateColor::themeColorFor(wxColour(name), dark_mode).GetAsString(wxC2S_HTML_SYNTAX).ToStdString();
+}
+
+std::map<std::string, std::string> BitmapCache::theme_replaces(const std::string& icon_name, bool dark_mode)
+{
+    // Icons with something white on top of the accent color.
+    static const std::set<std::string> on_accent = {
+        "badge", "canvas_section_active", "canvas_section_active_hover", "check_half", "check_half_focused", "check_on",
+        "check_on_focused", "completed_2", "im_gcode_custom", "im_gcode_pause", "open_in_browser", "step_1", "step_2",
+        "step_is_ok", "switch_filament_maps", "toggle_on"};
+
+    std::map<std::string, std::string> replaces;
+    if (boost::starts_with(icon_name, "OrcaSlicer"))
+        return replaces;
+
+    replaces["#009688"] = theme_hex("#009688", dark_mode);
+    if (icon_name == "im_visible")
+        replaces["#009688"] = "#5B8DEF"; // shown on light and dark backgrounds
+    for (const char* hovered : {"#26a69a", "#4db6ac"})
+        replaces[hovered] = theme_hex("#26A69A", dark_mode);
+    if (dark_mode && on_accent.count(boost::replace_all_copy(icon_name, "_dark", "")) != 0)
+        for (const char* white : {"#ffffff", "#fff", "#e6e6e6", "white"})
+            for (const char* end : {"\"", ";"}) // "#fff" is also the start of "#ffffff"
+                replaces[std::string(white) + end] = theme_hex("#FEFEFE", true) + end;
+    return replaces;
+}
+
+bool BitmapCache::is_dark_icon(const std::string& filename, bool dark_mode)
+{
+    const boost::filesystem::path path(filename);
+    const std::string             name = path.stem().string();
+    if (boost::contains(name, "_dark"))
+        return true;
+    if (boost::filesystem::exists(path.parent_path() / (name + "_dark" + path.extension().string())))
+        return false;
+    return dark_mode;
+}
+
+NSVGimage* BitmapCache::parse_canvas_icon(const std::string& filename, const std::map<std::string, std::string>& more_replaces)
+{
+    const std::string name = boost::filesystem::path(filename).stem().string();
+    const bool        dark = is_dark_icon(filename, StateColor::darkModeColorFor(*wxWHITE) != *wxWHITE);
+    std::map<std::string, std::string> replaces = theme_replaces(name, dark);
+    replaces.insert(more_replaces.begin(), more_replaces.end());
+    return nsvgParseFromFileWithReplace(filename.c_str(), "px", 96.0f, replaces);
+}
+
 NSVGimage* BitmapCache::nsvgParseFromFileWithReplace(const char* filename, const char* units, float dpi, const std::map<std::string, std::string>& replaces)
 {
     std::string str;
@@ -339,32 +392,27 @@ wxBitmap* BitmapCache::load_svg(const std::string &bitmap_name, unsigned target_
         return it->second;
 
     // map of color replaces
-    std::map<std::string, std::string> replaces;
-    replaces["\"#0x00AE42\""] = "\"#009688\"";
+    std::map<std::string, std::string> replaces = theme_replaces(bitmap_name, dark_mode);
+    replaces["\"#0x00AE42\""] = "\"" + theme_hex("#009688", dark_mode) + "\"";
     replaces["\"#00FF00\""] = "\"#52c7b8\"";
     if (dark_mode) {
-        replaces["\"#262E30\""] = "\"#EFEFF0\"";
-        replaces["\"#323A3D\""] = "\"#B3B3B5\"";
-        replaces["\"#808080\""] = "\"#818183\"";
+        replaces["\"#323A3D\""] = "\"" + theme_hex("#363636", true) + "\"";
+        replaces["\"#808080\""] = "\"#8E908F\"";
         //replaces["\"#ACACAC\""] = "\"#54545A\"";
-        replaces["\"#CECECE\""] = "\"#54545B\"";
-        replaces["\"#6B6B6B\""] = "\"#818182\"";
+        replaces["\"#CECECE\""] = "\"" + theme_hex("#CECECE", true) + "\"";
+        replaces["\"#6B6B6B\""] = "\"" + theme_hex("#6B6B6B", true) + "\"";
         replaces["\"#909090\""] = "\"#FFFFFF\"";
         replaces["\"#00FF00\""] = "\"#FF0000\"";
-        replaces["\"#009688\""] = "\"#00675b\"";
-        replaces["\"#F1F1F1\""] = "\"#36363B\"";
-        replaces["#DBDBDB"] = "#4A4A51"; // ORCA border color
-        replaces["#F0F0F1"] = "#333337"; // ORCA disabled background color
-        replaces["#262E30"] = "#EFEFF0"; // ORCA
+        replaces["\"#F1F1F1\""] = "\"" + theme_hex("#F1F1F1", true) + "\"";
+        replaces["#DBDBDB"] = theme_hex("#DBDBDB", true); // ORCA border color
+        replaces["#F0F0F1"] = theme_hex("#F0F0F1", true); // ORCA disabled background color
+        replaces["#262E30"] = theme_hex("#262E30", true); // ORCA
     } else {
         replaces["#949494"] = "#7C8282"; // ORCA replace icon line color for light theme
     }
 
-    if (strstr(bitmap_name.c_str(), "toggle_on") != NULL && dark_mode) // ORCA only replace color of toggle button
-        replaces["#009688"] = "#00675b";
-
     if (!new_color.empty())
-        replaces["\"#009688\""] = "\"" + new_color + "\"";
+        replaces["\"#009688\""] = "\"" + new_color + "\""; // goes before the replacement without quotes
 
      NSVGimage *image = nullptr;
     if (strstr(bitmap_name.c_str(), "printer_thumbnail") == NULL) {

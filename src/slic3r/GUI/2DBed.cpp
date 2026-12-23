@@ -1,4 +1,5 @@
 #include "2DBed.hpp"
+#include "slic3r/GUI/Widgets/StateColor.hpp"
 #include "GUI_App.hpp"
 
 #include "3DBed.hpp"
@@ -118,7 +119,7 @@ void Bed_2D::repaint(const std::vector<Vec2d>& shape)
 		// Fill DC with the background on Windows & Linux / GTK.
 		wxColour color;
 		if (is_dark) {// SetBackgroundColour
-			color = wxColour(45, 45, 49);
+			color = StateColor::themeColorFor(*wxWHITE, true);
 		}
 		else {
 			color = *wxWHITE;

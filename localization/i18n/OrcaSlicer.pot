@@ -13205,10 +13205,13 @@ msgctxt "Printer vendor"
 msgid "Custom"
 msgstr ""
 
-msgid "Welcome to Orca Slicer"
+msgid "Welcome to BlackCobra"
 msgstr ""
 
-msgid "Orca Slicer will be set up in several steps. Let's start!"
+msgid "BlackCobra will be set up in several steps. Let's start!"
+msgstr ""
+
+msgid "Based on OrcaSlicer"
 msgstr ""
 
 msgid "Get Started"

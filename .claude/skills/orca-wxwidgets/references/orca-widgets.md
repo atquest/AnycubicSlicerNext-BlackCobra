@@ -438,7 +438,7 @@ max_count)` wraps text for owner-drawn code. The static fonts (`Head_*`, `Body_*
 `Label::initSysFont()` from `GUI_App::on_init_inner` (`references/dpi-bitmaps-fonts.md`).
 
 `Slic3r::GUI::HyperLink` (`Widgets/HyperLink.cpp`) is a `wxStaticText` with `Head_14` (kept underlined by its
-`SetFont`), colour `#009687` — deliberately one off the palette `#009688` so the dark map leaves it alone — hover
+`SetFont`), the accent `#009688`, hover
 `#26A69A`, hand cursor, the URL as tooltip, and `wxLaunchDefaultBrowser(url)` on left-down when the URL is non-empty.
 Its `style` argument is unused.
 

@@ -1792,9 +1792,9 @@ void GLGizmoEmboss::push_button_style(bool pressed)
 {
     if (m_is_dark_mode) {
         if (pressed) {
-            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(43 / 255.f, 64 / 255.f, 54 / 255.f, 1.f));
-            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(43 / 255.f, 64 / 255.f, 54 / 255.f, 1.f));
-            ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(43 / 255.f, 64 / 255.f, 54 / 255.f, 1.f));
+            ImGui::PushStyleColor(ImGuiCol_Button, ImGuiWrapper::COL_HEADER);
+            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImGuiWrapper::COL_HEADER);
+            ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImGuiWrapper::COL_HEADER);
             ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.f, 174 / 255.f, 66 / 255.f, 1.f));
         }
         else {

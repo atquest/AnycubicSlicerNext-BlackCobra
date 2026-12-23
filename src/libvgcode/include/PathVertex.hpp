@@ -5,6 +5,7 @@
 #ifndef VGCODE_PATHVERTEX_HPP
 #define VGCODE_PATHVERTEX_HPP
 
+#include "PackedVector.hpp"
 #include "Types.hpp"
 
 #include <array>
@@ -136,6 +137,112 @@ struct PathVertex
 
     static const PathVertex DUMMY_PATH_VERTEX;
 };
+
+//
+// How PathVertices stores a PathVertex, see PackedVector
+//
+struct PathVertexFields
+{
+    struct Own
+    {
+        Vec3 position;
+        float width;
+        float actual_feedrate;
+        float mm3_per_mm;
+#if VGCODE_ENABLE_COG_AND_TOOL_MARKERS
+        float weight;
+#endif // VGCODE_ENABLE_COG_AND_TOOL_MARKERS
+        uint32_t gcode_id;
+        std::array<float, TIME_MODES_COUNT> times;
+    };
+    struct Shared
+    {
+        float height;
+        float feedrate;
+        float fan_speed;
+        float temperature;
+        EGCodeExtrusionRole role;
+        EMoveType type;
+        uint8_t extruder_id;
+        uint8_t color_id;
+        uint32_t layer_id;
+        float layer_duration;
+        float pressure_advance;
+        float acceleration;
+        float jerk;
+
+        bool operator==(const Shared& other) const
+        {
+            return height == other.height && feedrate == other.feedrate && fan_speed == other.fan_speed &&
+                   temperature == other.temperature && role == other.role && type == other.type &&
+                   extruder_id == other.extruder_id && color_id == other.color_id && layer_id == other.layer_id &&
+                   layer_duration == other.layer_duration && pressure_advance == other.pressure_advance &&
+                   acceleration == other.acceleration && jerk == other.jerk;
+        }
+    };
+
+    static Own own(const PathVertex& v)
+    {
+        Own ret;
+        ret.position = v.position;
+        ret.width = v.width;
+        ret.actual_feedrate = v.actual_feedrate;
+        ret.mm3_per_mm = v.mm3_per_mm;
+#if VGCODE_ENABLE_COG_AND_TOOL_MARKERS
+        ret.weight = v.weight;
+#endif // VGCODE_ENABLE_COG_AND_TOOL_MARKERS
+        ret.gcode_id = v.gcode_id;
+        ret.times = v.times;
+        return ret;
+    }
+    static Shared shared(const PathVertex& v)
+    {
+        Shared ret;
+        ret.height = v.height;
+        ret.feedrate = v.feedrate;
+        ret.fan_speed = v.fan_speed;
+        ret.temperature = v.temperature;
+        ret.role = v.role;
+        ret.type = v.type;
+        ret.extruder_id = v.extruder_id;
+        ret.color_id = v.color_id;
+        ret.layer_id = v.layer_id;
+        ret.layer_duration = v.layer_duration;
+        ret.pressure_advance = v.pressure_advance;
+        ret.acceleration = v.acceleration;
+        ret.jerk = v.jerk;
+        return ret;
+    }
+    static PathVertex record(const Own& own, const Shared& shared)
+    {
+        PathVertex ret;
+        ret.position = own.position;
+        ret.height = shared.height;
+        ret.width = own.width;
+        ret.feedrate = shared.feedrate;
+        ret.actual_feedrate = own.actual_feedrate;
+        ret.mm3_per_mm = own.mm3_per_mm;
+        ret.fan_speed = shared.fan_speed;
+        ret.temperature = shared.temperature;
+#if VGCODE_ENABLE_COG_AND_TOOL_MARKERS
+        ret.weight = own.weight;
+#endif // VGCODE_ENABLE_COG_AND_TOOL_MARKERS
+        ret.role = shared.role;
+        ret.type = shared.type;
+        ret.gcode_id = own.gcode_id;
+        ret.layer_id = shared.layer_id;
+        ret.extruder_id = shared.extruder_id;
+        ret.color_id = shared.color_id;
+        ret.times = own.times;
+        ret.layer_duration = shared.layer_duration;
+        ret.pressure_advance = shared.pressure_advance;
+        ret.acceleration = shared.acceleration;
+        ret.jerk = shared.jerk;
+        return ret;
+    }
+};
+
+using PathVertices = PackedVector<PathVertex, PathVertexFields>;
 
 } // namespace libvgcode
 

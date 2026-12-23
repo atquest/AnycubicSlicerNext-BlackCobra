@@ -428,7 +428,7 @@ background (a `StaticBox` parent's `background_color.defaultColor()`, the midpoi
 ## StateColor
 
 `StateColor` (`Widgets/StateColor.hpp/.cpp`) is an ordered list of `(wxColour, int mask)` pairs plus the global
-light→dark map `gDarkColors`. Orca widgets (`StaticBox` and subclasses) take `StateColor`s and resolve them at paint
+colour tables of the two themes, `gDarkColors` and `gLightColors`. Orca widgets (`StaticBox` and subclasses) take `StateColor`s and resolve them at paint
 time.
 
 **Contract** (from the code):
@@ -439,28 +439,28 @@ time.
 - `colorForStates(states)` returns the **first** entry whose on-bits are all set and off-bits all clear;
   `takeFocusedAsHovered_` (default true) lets a `Hovered` entry also match `Focused` (`setTakeFocusedAsHovered(false)`
   to style focus separately). No match → `wxColour(0, 0, 0, 0)` (transparent black — black through GDI).
-- `colorForStates()` passes the result through the dark map when StateColor's `gDarkMode` is set, **at paint time**:
+- `colorForStates()` passes the result through the table of the current theme, **at paint time**:
   owner-drawn widgets switch theme on `Refresh()` with no extra code. `colorForStatesNoDark()` skips mapping;
   `defaultColor()` = `colorForStates(0)`.
 - Single-colour ctors `StateColor(wxColour)`, `(wxString)`, `(unsigned long)` store a `Normal` entry. Integer forms
   (`StateColor(unsigned long)`, `append(unsigned long, int)`, `std::make_pair(0x009688, …)`) are **`0xRRGGBB`**; an
   alpha byte of 0 is treated as opaque — the opposite of `wxColour(unsigned long)`.
-- `gDarkColors` is a `std::map` ordered by `wxColour::GetRGBA()`: an **exact RGBA** match. Non-opaque or near-miss
-  colours never map. Examples: `#FFFFFF→#2D2D31`, `#009688→#00675b`, `#262E30→#EFEFF0`, `#DFDFDF→#3E3E45`,
-  `#D4D4D4→#4D4D54`, `#DBDBDB→#4A4A51`, `#000000→#FFFFFE`, `#F8F8F8→#36363C`, `#F1F1F1→#36363B`, `#EEEEEE→#4C4C55`,
-  `#6B6B6B→#818183`, `#ACACAC→#65656A`, `#363636→#B2B3B5`, `#F0F0F1→#333337`. Near-white variants (`#FFFFFE` as the
-  twin of `#000000`, `#FEFFFF`, `#FFFEFE`) exist so the reverse map stays usable. `#F0F0F0`, `#333333`, `#5C5C5C`
-  are not keys.
-- Static helpers: `SetDarkMode`, `darkModeColorFor` (returns its input unless `gDarkMode` is set), `lightModeColorFor`
-  (the reverse map, built once with `emplace` so the smallest `GetRGBA()` key wins; not gated by `gDarkMode` — it
-  maps in either mode), `GetDarkMap()`, LAB math
+- The source names a colour by its light value. `gDarkColors` turns that name into the colour of the dark theme,
+  `gLightColors` into that of the light theme for the few names that are shown differently there too, such as the
+  accent `#009688`. Both are `std::map`s ordered by `wxColour::GetRGBA()`: an **exact RGBA** match. Non-opaque or
+  near-miss colours never map; `#F0F0F0`, `#333333` and `#5C5C5C` are not keys.
+- Text or an icon on the accent is `#FEFEFE`, not `#FFFFFF`: the accent is light in the dark theme.
+- The title and tab bar is dark in both themes, and has names of its own (`#3B4446`, `#3B4447`, `#FEFEFD`,
+  `#CECECD`, `#009689`, …).
+- Static helpers: `SetDarkMode`, `themeColorFor(color, dark)` (the colour of a given theme, also from a colour of the
+  other one), `darkModeColorFor` (that of the current theme, so it maps in the light theme too),
+  `lightModeColorFor` (to the light theme, from a name or from a dark colour), `GetDarkMap()`, LAB math
   `GetLAB`, `GetLightness`, `SetLightness`, `LightenDarkenColor`, `GetColorDifference`/`LAB_Delta_E`.
 
-**Reverse-map and chaining hazards** (exact consequences of the table):
-- duplicate dark targets collapse: `#E8E8E8 → #3E3E45 → #DFDFDF`; `#EDFAF2 → #283232 → #E5F0EE`;
-- legitimate light colours that equal some dark twin are rewritten by the light walk: `#909090 → #6B6A6A`,
-  `#D9D9D9 → #FFFEFE`, `#808080 → #2B3436`, `#FFFFFE → #000000`;
-- the dark map chains when a value is also a key: a second dark pass takes `#FFFEFE → #D9D9D9 → #27272A`.
+**Rules of the tables** (`tests/slic3rutils/test_theme_colors.cpp` checks them, and the contrast of text): the values
+of a table are unique, and no value is a name. A theme switch looks up the name of a colour that is on screen, and a
+second pass over a mapped colour must leave it alone. A near-white or near-black twin (`#FEFFFF`, `#FFFEFE`) is the way
+to give one of two equal colours its own value.
 
 **Usage.**
 ```cpp
@@ -474,13 +474,12 @@ box->SetBackgroundColor(bg);   // StaticBox API ("Color"), not wxWindow::SetBack
 How a widget attaches and repaints its `StateColor`s (`StateHandler`, `doRender`) is in
 `references/painting-custom-widgets.md`; per-widget colour setters are in `references/orca-widgets.md`.
 
-**OrcaSlicer.** Pick existing keys for new UI. `HyperLink` deliberately uses `#009687` (not a key) so its teal is
-*not* mapped. `Button::SetStyle` detects dark mode with `darkModeColorFor("#FFFFFF") != "#FFFFFF"` for the focus
+**OrcaSlicer.** Pick existing keys for new UI. `Button::SetStyle` detects dark mode with `darkModeColorFor("#FFFFFF") != "#FFFFFF"` for the focus
 border, and `Button::Rescale()` re-runs `SetStyle` (when a style was set), so calling `Rescale()` on a theme change
 refreshes it. A `Button` never given a style keeps its constructor colours, whose `*wxLIGHT_GREY` hover/disabled
 entries are not keys — always call `SetStyle()`.
 `DialogButtons` sets its own background with `darkModeColorFor(wxColour("#FFFFFF"))`. Widgets that take a plain
-`wxColour` (e.g. `ProgressBar`) paint it unmapped — map it yourself. `StaticLine` maps line/text colours at paint time.
+`wxColour` paint it unmapped unless their code maps it — check, and map it yourself. `StaticLine` maps line/text colours at paint time.
 
 **Pitfalls**
 
@@ -501,9 +500,9 @@ entries are not keys — always call `SetStyle()`.
   `0xFFFFFFFB` sets every on-bit and never matches.
 - **Rule:** Do not pass data colours (filament/extruder/user colours) through `darkModeColorFor` or leave them as
   window backgrounds the walk visits; paint them in a paint handler or re-set them after the walk.
-  **Why:** a white filament `#FFFFFF` maps to `#2D2D31`.
-- **Rule:** Never use a dark-twin value as a light-mode colour (`#FFFFFE`, `#D9D9D9`, `#909090`, `#808080`, …).
-  **Why:** the light walk rewrites it through the reverse map.
+  **Why:** a white filament `#FFFFFF` maps to the dark window background.
+- **Rule:** Never write a value of a table in the source, only its name.
+  **Why:** the walk rewrites it through the reverse map, and it does not follow the theme.
 
 ## Orca dark-mode state
 
@@ -727,8 +726,8 @@ Who gets what on a switch:
   through unchanged and renders as a light patch, or — set directly with no walk after it — dark-on-dark text. This
   also applies to owner-drawn `wxPaintDC` painting (popup borders/fills), which the walk cannot reach.
   ```cpp
-  label->SetForegroundColour(wxColour("#009688"));                     // Wrong: stays light-theme teal
-  label->SetForegroundColour(StateColor::darkModeColorFor("#009688"));  // Right: → #00675b in dark
+  label->SetForegroundColour(wxColour("#009688"));                     // Wrong: does not follow the theme
+  label->SetForegroundColour(StateColor::darkModeColorFor("#009688"));  // Right: the accent of the theme
   // unmapped colour: branch explicitly
   msg->SetForegroundColour(wxGetApp().dark_mode() ? wxColour("#EFEFF0") : wxColour(0x33, 0x33, 0x33));
   ```
@@ -773,9 +772,9 @@ mechanics). Dark mode reaches icons in two regimes:
 | Mode | Replacements |
 |---|---|
 | light | `"#00FF00"` → `"#52c7b8"`; unquoted `#949494` → `#7C8282` (icon line colour) |
-| dark | `"#262E30"` → `"#EFEFF0"` and unquoted `#262E30` → `#EFEFF0`; `"#323A3D"` → `"#B3B3B5"`; `"#808080"` → `"#818183"`; `"#CECECE"` → `"#54545B"`; `"#6B6B6B"` → `"#818182"`; `"#909090"` → `"#FFFFFF"`; `"#00FF00"` → `"#FF0000"`; `"#009688"` → `"#00675b"`; `"#F1F1F1"` → `"#36363B"`; unquoted `#DBDBDB` → `#4A4A51` (border), `#F0F0F1` → `#333337` (disabled background) |
-| dark, name contains `toggle_on` | additionally unquoted `#009688` → `#00675b` |
-| `new_color` argument | replaces the `"#009688"` slot in both modes (in dark mode it overrides the `#00675b` mapping too) |
+| dark | the dark `StateColor` value of `#262E30`, `#DBDBDB` (border) and `#F0F0F1` (disabled background), unquoted, and of `"#CECECE"`, `"#6B6B6B"`, `"#F1F1F1"`; `"#323A3D"` as `#363636`; `"#808080"` → `"#8E908F"`; `"#909090"` → `"#FFFFFF"`; `"#00FF00"` → `"#FF0000"` |
+| both modes | the accent `#009688` and its hover colour: the `StateColor` value of the theme, and white drawn on them as text on the accent |
+| `new_color` argument | replaces the `"#009688"` slot in both modes |
 | name contains `printer_thumbnail` | no replacement at all |
 | both modes | the key `"#0x00AE42"` is malformed (contains `0x`) and matches nothing real — dead |
 
@@ -784,7 +783,7 @@ so all quoted keys (`"` = 0x22) run before unquoted ones (`#` = 0x23). Quoted ke
 written `="#RRGGBB"` (`fill="#262E30"`, `stroke="…"`); they never match CSS `style="fill:#…"` or single quotes. Only the
 unquoted keys (`#262E30`, `#DBDBDB`, `#F0F0F1` in dark; `#949494` in light) reach style attributes. The cache key
 contains size, scale, `-dm`, `-gs` and the `new_color` string, so light and dark rasterizations are cached
-separately. This SVG map is separate from, and not identical to, `gDarkColors`.
+separately. This SVG map is separate from `gDarkColors`, but takes most values from it.
 
 `create_scaled_bitmap` re-queries the mode on every call, with two exceptions: on Windows `menu_bitmap = true`
 (`create_menu_bitmap`) uses `check_dark_mode()`; `bitmap2 = true` routes to `create_scaled_bitmap2` →

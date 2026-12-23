@@ -367,7 +367,7 @@ public:
     //
     // Return the vertex pointed by the max value of the view visible range
     //
-    const PathVertex& get_current_vertex() const;
+    PathVertex get_current_vertex() const;
     //
     // Return the index of vertex pointed by the max value of the view visible range
     //
@@ -375,7 +375,7 @@ public:
     //
     // Return the vertex at the given index
     //
-    const PathVertex& get_vertex_at(size_t id) const;
+    PathVertex get_vertex_at(size_t id) const;
     //
     // Return the total estimated time, in seconds, using the current time mode.
     //

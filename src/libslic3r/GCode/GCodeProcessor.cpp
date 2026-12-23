@@ -51,6 +51,7 @@
 #include <float.h>
 #include <assert.h>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <iterator>
 #include <functional>
@@ -2700,12 +2701,103 @@ void GCodeProcessor::UsedFilaments::process_caches(GCodeProcessor* processor)
     process_total_volume_cache(processor);
 }
 
+bool GCodeProcessorResult::MoveVertexFields::Shared::operator==(const Shared &other) const
+{
+    return type == other.type && extrusion_role == other.extrusion_role && extruder_id == other.extruder_id &&
+           cp_color_id == other.cp_color_id && feedrate == other.feedrate && height == other.height &&
+           fan_speed == other.fan_speed && temperature == other.temperature && pressure_advance == other.pressure_advance &&
+           acceleration == other.acceleration && jerk == other.jerk && layer_duration == other.layer_duration &&
+           layer_id == other.layer_id && object_label_id == other.object_label_id && print_z == other.print_z;
+}
+
+GCodeProcessorResult::MoveVertexFields::Own GCodeProcessorResult::MoveVertexFields::own(const MoveVertex &move)
+{
+    Own ret;
+    ret.gcode_id        = move.gcode_id;
+    ret.internal_only   = move.internal_only ? 1 : 0;
+    ret.position        = move.position;
+    ret.delta_extruder  = move.delta_extruder;
+    ret.actual_feedrate = move.actual_feedrate;
+    ret.width           = move.width;
+    ret.mm3_per_mm      = move.mm3_per_mm;
+    ret.travel_dist     = move.travel_dist;
+    ret.time            = move.time;
+    return ret;
+}
+
+GCodeProcessorResult::MoveVertexFields::Shared GCodeProcessorResult::MoveVertexFields::shared(const MoveVertex &move)
+{
+    Shared ret;
+    ret.type             = move.type;
+    ret.extrusion_role   = move.extrusion_role;
+    ret.extruder_id      = move.extruder_id;
+    ret.cp_color_id      = move.cp_color_id;
+    ret.feedrate         = move.feedrate;
+    ret.height           = move.height;
+    ret.fan_speed        = move.fan_speed;
+    ret.temperature      = move.temperature;
+    ret.pressure_advance = move.pressure_advance;
+    ret.acceleration     = move.acceleration;
+    ret.jerk             = move.jerk;
+    ret.layer_duration   = move.layer_duration;
+    ret.layer_id         = move.layer_id;
+    ret.object_label_id  = move.object_label_id;
+    ret.print_z          = move.print_z;
+    return ret;
+}
+
+GCodeProcessorResult::MoveVertex GCodeProcessorResult::MoveVertexFields::record(const Own &own, const Shared &shared)
+{
+    MoveVertex ret;
+    ret.gcode_id         = own.gcode_id;
+    ret.type             = shared.type;
+    ret.extrusion_role   = shared.extrusion_role;
+    ret.extruder_id      = shared.extruder_id;
+    ret.cp_color_id      = shared.cp_color_id;
+    ret.position         = own.position;
+    ret.delta_extruder   = own.delta_extruder;
+    ret.feedrate         = shared.feedrate;
+    ret.actual_feedrate  = own.actual_feedrate;
+    ret.width            = own.width;
+    ret.height           = shared.height;
+    ret.mm3_per_mm       = own.mm3_per_mm;
+    ret.travel_dist      = own.travel_dist;
+    ret.fan_speed        = shared.fan_speed;
+    ret.temperature      = shared.temperature;
+    ret.pressure_advance = shared.pressure_advance;
+    ret.acceleration     = shared.acceleration;
+    ret.jerk             = shared.jerk;
+    ret.time             = own.time;
+    ret.layer_duration   = shared.layer_duration;
+    ret.layer_id         = shared.layer_id;
+    ret.internal_only    = own.internal_only != 0;
+    ret.object_label_id  = shared.object_label_id;
+    ret.print_z          = shared.print_z;
+    return ret;
+}
+
+void GCodeProcessorResult::pack_moves()
+{
+    if (moves.empty())
+        return;
+    PackedMoves packed;
+    packed.reserve(moves.size());
+    for (const MoveVertex &move : moves)
+        packed.push_back(move);
+    packed.shrink_to_fit();
+    std::lock_guard<std::mutex> lock(result_mutex);
+    packed_moves = std::move(packed);
+    clear_and_shrink(moves);
+    lines_ends.shrink_to_fit();
+}
+
 void GCodeProcessorResult::reset() {
     //BBS: add mutex for protection of gcode result
     lock();
 
     // moves and lines_ends grow with the print: free them, as no reset result reuses the capacity.
     clear_and_shrink(moves);
+    packed_moves.clear();
     plate_mass = {};
     object_masses.clear();
     body_masses.clear();

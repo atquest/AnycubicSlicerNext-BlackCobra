@@ -60,6 +60,8 @@ public:
     wxWindow* GetOverflowButton() const { return m_overflow_button; }
 
 private:
+    int tab_height(); // without the line below the selected tab
+
     wxFlexGridSizer*                m_buttons_sizer;
     wxBoxSizer*                     m_sizer;
     // BBS: use Button

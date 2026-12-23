@@ -73,11 +73,10 @@ static const float  GROOVE_WIDTH      = 12.0f;
 static const ImVec2 ONE_LAYER_MARGIN  = ImVec2(20.0f, 20.0f);
 static const ImVec2 ONE_LAYER_BUTTON_SIZE  = ImVec2(56.0f, 56.0f);
 
-static const ImU32 BACKGROUND_COLOR_DARK  = IM_COL32(65, 65, 71, 255);
+static const ImU32 BACKGROUND_COLOR_DARK  = IM_COL32(52, 54, 59, 255);
 static const ImU32 BACKGROUND_COLOR_LIGHT = IM_COL32(255, 255, 255, 255);
-static const ImU32 GROOVE_COLOR_DARK      = IM_COL32(45, 45, 49, 255);
+static const ImU32 GROOVE_COLOR_DARK      = IM_COL32(31, 32, 35, 255);
 static const ImU32 GROOVE_COLOR_LIGHT     = IM_COL32(206, 206, 206, 255);
-static const ImU32 BRAND_COLOR            = IM_COL32(0, 150, 136, 255);
 
 static int m_tick_value = -1;
 static ImVec4 m_tick_rect;
@@ -556,7 +555,7 @@ bool IMSlider::horizontal_slider(const char* str_id, int* value, int v_min, int 
     const float  text_start_offset   = 8.0f * m_scale;
     const ImVec2 text_padding        = ImVec2(5.0f, 2.0f) * m_scale;
 
-    const ImU32 handle_clr = BRAND_COLOR;
+    const ImU32 handle_clr = ImGui::GetColorU32(ImGuiWrapper::COL_ORCA);
     const ImU32 handle_border_clr = m_is_dark ? BACKGROUND_COLOR_DARK : BACKGROUND_COLOR_LIGHT;
     const wxColour label_bg = StateColor::darkModeColorFor(wxGetApp().get_window_default_clr());
     const wxColour label_border = StateColor::darkModeColorFor(wxColour("#CECECE"));
@@ -565,7 +564,7 @@ bool IMSlider::horizontal_slider(const char* str_id, int* value, int v_min, int 
     const ImU32 label_bg_clr = IM_COL32(label_bg.Red(), label_bg.Green(), label_bg.Blue(), 238);
     const ImU32 label_border_clr = IM_COL32(label_border.Red(), label_border.Green(), label_border.Blue(), 255);
     const ImU32 label_shadow_clr = m_is_dark ? IM_COL32(0, 0, 0, 84) : IM_COL32(0, 0, 0, 38);
-    ImVec4 range_fill = ImGui::ColorConvertU32ToFloat4(BRAND_COLOR);
+    ImVec4 range_fill = ImGuiWrapper::COL_ORCA;
     range_fill.w = (m_is_dark ? 210.0f : 190.0f) / 255.0f;
     const ImU32 range_fill_clr = ImGui::GetColorU32(range_fill);
     const ImU32 rail_inner_clr = IM_COL32(rail_inner_bg.Red(), rail_inner_bg.Green(), rail_inner_bg.Blue(), 255);
@@ -711,11 +710,11 @@ void IMSlider::draw_layer_bars(const ImRect& bars, const ImRect& slideable_regio
     if (rows.empty() || reference <= 0.0f)
         return;
 
-    // The length compares with the slowest layer. The colour goes from green through yellow to orange for layers
-    // that take longer than most, so an even print stays green. Layers that are not in view are faded.
-    const ImVec4 fast   = ImGui::ColorConvertU32ToFloat4(BRAND_COLOR);
-    const ImVec4 medium = m_is_dark ? ImVec4(0.93f, 0.80f, 0.32f, 1.0f) : ImVec4(0.90f, 0.72f, 0.12f, 1.0f);
-    const ImVec4 slow   = m_is_dark ? ImVec4(1.0f, 0.55f, 0.22f, 1.0f) : ImVec4(0.90f, 0.40f, 0.0f, 1.0f);
+    // The length compares with the slowest layer. The colour goes from blue through sand to orange for layers
+    // that take longer than most, so an even print stays blue. Layers that are not in view are faded.
+    const ImVec4 fast   = m_is_dark ? ImVec4(0.43f, 0.58f, 0.84f, 1.0f) : ImVec4(0.24f, 0.39f, 0.66f, 1.0f);
+    const ImVec4 medium = m_is_dark ? ImVec4(0.91f, 0.89f, 0.82f, 1.0f) : ImVec4(0.71f, 0.60f, 0.29f, 1.0f);
+    const ImVec4 slow   = m_is_dark ? ImVec4(1.0f, 0.55f, 0.22f, 1.0f) : ImVec4(0.85f, 0.36f, 0.0f, 1.0f);
     const int    last   = int(rows.size()) - 1;
     const float  step   = last > 0 ? slideable_region.GetHeight() / float(last) : slideable_region.GetHeight();
     const float  thick  = step >= 3.0f ? std::min(step - 1.0f, 8.0f * m_scale) : std::max(step, row_height);
@@ -788,7 +787,7 @@ void IMSlider::draw_ticks(const ImRect& slideable_region) {
     ImVec2 icon_size     = ImVec2(14.0f, 14.0f) * m_scale;
 
     const ImU32 tick_clr = IM_COL32(144, 144, 144, 255);
-    const ImU32 tick_hover_box_clr = m_is_dark ? IM_COL32(65, 65, 71, 255) : IM_COL32(219, 253, 231, 255);
+    const ImU32 tick_hover_box_clr = m_is_dark ? BACKGROUND_COLOR_DARK : IM_COL32(219, 253, 231, 255);
 
     auto get_tick_pos = [this, slideable_region](int tick)
     {
@@ -980,7 +979,7 @@ bool IMSlider::vertical_slider(const char* str_id, int* higher_value, int* lower
     const ImVec2 text_padding        = ImVec2(9.0f, 2.0f) * m_scale;
 
     const ImU32 white_bg = m_is_dark ? BACKGROUND_COLOR_DARK : BACKGROUND_COLOR_LIGHT;
-    const ImU32 handle_clr = BRAND_COLOR;
+    const ImU32 handle_clr = ImGui::GetColorU32(ImGuiWrapper::COL_ORCA);
     const ImU32 handle_border_clr = m_is_dark ? BACKGROUND_COLOR_DARK : BACKGROUND_COLOR_LIGHT;
     const wxColour label_bg = StateColor::darkModeColorFor(wxGetApp().get_window_default_clr());
     const wxColour label_bg_active = StateColor::darkModeColorFor(wxColour("#E5F0EE"));
@@ -991,7 +990,7 @@ bool IMSlider::vertical_slider(const char* str_id, int* higher_value, int* lower
     const ImU32 label_bg_active_clr = IM_COL32(label_bg_active.Red(), label_bg_active.Green(), label_bg_active.Blue(), 246);
     const ImU32 label_border_clr = IM_COL32(label_border.Red(), label_border.Green(), label_border.Blue(), 255);
     const ImU32 label_shadow_clr = m_is_dark ? IM_COL32(0, 0, 0, 84) : IM_COL32(0, 0, 0, 38);
-    ImVec4 range_fill = ImGui::ColorConvertU32ToFloat4(BRAND_COLOR);
+    ImVec4 range_fill = ImGuiWrapper::COL_ORCA;
     range_fill.w = (m_is_dark ? 210.0f : 190.0f) / 255.0f;
     const ImU32 range_fill_clr = ImGui::GetColorU32(range_fill);
     const ImU32 rail_inner_clr = IM_COL32(rail_inner_bg.Red(), rail_inner_bg.Green(), rail_inner_bg.Blue(), 255);
@@ -1410,7 +1409,7 @@ void IMSlider::render_input_custom_gcode(std::string custom_gcode)
     ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 12.f * m_scale);
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10, 3) * m_scale);
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(10, 7) * m_scale);
-    ImGui::PushStyleColor(ImGuiCol_TitleBgActive, m_is_dark ? ImVec4(54 / 255.0f, 54 / 255.0f, 60 / 255.0f, 1.00f) : ImVec4(245 / 255.0f, 245 / 255.0f, 245 / 255.0f, 1.00f));
+    ImGui::PushStyleColor(ImGuiCol_TitleBgActive, m_is_dark ? ImGuiWrapper::COL_TOOLBAR_BG_DARK : ImVec4(245 / 255.0f, 245 / 255.0f, 245 / 255.0f, 1.00f));
     ImGui::GetCurrentContext()->DimBgRatio = 1.0f;
     int windows_flag =
         ImGuiWindowFlags_NoCollapse
@@ -1492,7 +1491,7 @@ void IMSlider::render_go_to_layer_dialog()
     ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 12.f * m_scale);
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10, 3) * m_scale);
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(10, 7) * m_scale);
-    ImGui::PushStyleColor(ImGuiCol_TitleBgActive, m_is_dark ? ImVec4(54 / 255.0f, 54 / 255.0f, 60 / 255.0f, 1.00f) : ImVec4(245 / 255.0f, 245 / 255.0f, 245 / 255.0f, 1.00f));
+    ImGui::PushStyleColor(ImGuiCol_TitleBgActive, m_is_dark ? ImGuiWrapper::COL_TOOLBAR_BG_DARK : ImVec4(245 / 255.0f, 245 / 255.0f, 245 / 255.0f, 1.00f));
     ImGui::GetCurrentContext()->DimBgRatio = 1.0f;
     int windows_flag =
         ImGuiWindowFlags_NoCollapse

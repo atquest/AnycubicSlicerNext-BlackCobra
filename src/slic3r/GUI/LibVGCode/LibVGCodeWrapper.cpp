@@ -219,6 +219,15 @@ Slic3r::PrintEstimatedStatistics::ETimeMode convert(const ETimeMode& mode)
     }
 }
 
+// The flow of a move is its extrusion divided by its length, both rounded in the G-code. That alone changes
+// it by up to a few percent on short moves, which is not a change of flow: starting a path for it would
+// nearly double the vertices of the preview.
+static bool flow_changes(float prev, float curr)
+{
+    constexpr float rounding = 0.03f;
+    return std::abs(prev - curr) > rounding * std::max(prev, curr);
+}
+
 // libvgcode finds where a path starts from a phantom vertex placed at the previous move's
 // position. Every move that is not an option marker (extrusions, travels, wipes, and Noop or
 // unmapped moves) starts a path when it is the first move, or when it differs from the previous
@@ -232,7 +241,7 @@ static bool starts_path(const Slic3r::GCodeProcessorResult::MoveVertex& prev,
         return false;
     return first_move || prev.type != curr.type || prev.extrusion_role != curr.extrusion_role
         // ORCA: Split the path when a preview value changes.
-        || prev.mm3_per_mm != curr.mm3_per_mm || prev.acceleration != curr.acceleration || prev.jerk != curr.jerk;
+        || flow_changes(prev.mm3_per_mm, curr.mm3_per_mm) || prev.acceleration != curr.acceleration || prev.jerk != curr.jerk;
 }
 
 GCodeInputData convert(const Slic3r::GCodeProcessorResult& result, const std::vector<std::string>& str_tool_colors,
@@ -255,77 +264,78 @@ GCodeInputData convert(const Slic3r::GCodeProcessorResult& result, const std::ve
     ret.tools_colors = convert_filament_colors(str_tool_colors);
     ret.color_print_colors = convert_filament_colors(str_color_print_colors.empty() ? str_tool_colors : str_color_print_colors);
 
-    const std::vector<Slic3r::GCodeProcessorResult::MoveVertex>& moves = result.moves;
-    // One vertex per move after the first, plus a phantom in front of every path start. Reserving
-    // the exact count leaves nothing to shrink afterwards, and shrinking would copy the whole array
-    // while both copies are alive.
-    size_t vertices_count = moves.empty() ? 0 : moves.size() - 1;
-    for (size_t i = 1; i < moves.size(); ++i)
-        if (starts_path(moves[i - 1], moves[i], i == 1))
-            ++vertices_count;
-    ret.vertices.reserve(vertices_count);
-    // libvgcode numbers its layers from the vertices it is given and expects them to
-    // arrive one layer after the other with consecutive ids: a layer without any move
-    // (a belt file can carry layer changes that print nothing) would leave a gap, and
-    // every later vertex would then be folded into the last layer created.  Renumber
-    // the ids consecutively over the moves that exist.
-    uint32_t src_layer_id = std::numeric_limits<uint32_t>::max();
-    uint32_t layer_id     = 0;
-    for (size_t i = 1; i < moves.size(); ++i) {
-        const Slic3r::GCodeProcessorResult::MoveVertex& curr = moves[i];
-        const Slic3r::GCodeProcessorResult::MoveVertex& prev = moves[i - 1];
-        const EMoveType curr_type = convert(curr.type);
-        if (curr.layer_id != src_layer_id) {
-            if (src_layer_id != std::numeric_limits<uint32_t>::max())
-                ++ layer_id;
-            src_layer_id = curr.layer_id;
-        }
-        if (starts_path(prev, curr, i == 1)) {
-            // to allow libvgcode to properly detect the start/end of a path we need to add a 'phantom' vertex
-            // equal to the current one with the exception of the position, which should match the previous move position,
-            // and the times, which are set to zero
+    result.visit_moves([&](const auto& moves) {
+        // One vertex per move after the first, plus a phantom in front of every path start. Reserving
+        // the exact count leaves nothing to shrink afterwards, and shrinking would copy the whole array
+        // while both copies are alive.
+        size_t vertices_count = moves.empty() ? 0 : moves.size() - 1;
+        for (size_t i = 1; i < moves.size(); ++i)
+            if (starts_path(moves[i - 1], moves[i], i == 1))
+                ++vertices_count;
+        ret.vertices.reserve(vertices_count);
+        // libvgcode numbers its layers from the vertices it is given and expects them to
+        // arrive one layer after the other with consecutive ids: a layer without any move
+        // (a belt file can carry layer changes that print nothing) would leave a gap, and
+        // every later vertex would then be folded into the last layer created.  Renumber
+        // the ids consecutively over the moves that exist.
+        uint32_t src_layer_id = std::numeric_limits<uint32_t>::max();
+        uint32_t layer_id     = 0;
+        for (size_t i = 1; i < moves.size(); ++i) {
+            const Slic3r::GCodeProcessorResult::MoveVertex& curr = moves[i];
+            const Slic3r::GCodeProcessorResult::MoveVertex& prev = moves[i - 1];
+            const EMoveType curr_type = convert(curr.type);
+            if (curr.layer_id != src_layer_id) {
+                if (src_layer_id != std::numeric_limits<uint32_t>::max())
+                    ++ layer_id;
+                src_layer_id = curr.layer_id;
+            }
+            if (starts_path(prev, curr, i == 1)) {
+                // to allow libvgcode to properly detect the start/end of a path we need to add a 'phantom' vertex
+                // equal to the current one with the exception of the position, which should match the previous move position,
+                // and the times, which are set to zero
 #if VGCODE_ENABLE_COG_AND_TOOL_MARKERS
-            const libvgcode::PathVertex vertex = { xform_pos(prev.position), curr.height, curr.width, curr.feedrate, prev.actual_feedrate,
-                curr.mm3_per_mm, curr.fan_speed, curr.temperature, 0.0f, convert(curr.extrusion_role), curr_type,
-                static_cast<uint32_t>(curr.gcode_id), layer_id,
-                static_cast<uint8_t>(curr.extruder_id), static_cast<uint8_t>(curr.cp_color_id), { 0.0f, 0.0f },
-                /* ORCA: Add Pressure Advance visualization support */ 0.0f, curr.pressure_advance,
-                /* ORCA: Add Acceleration visualization support */ curr.acceleration,
-                /* ORCA: Add Jerk visualization support */ curr.jerk };
+                const libvgcode::PathVertex vertex = { xform_pos(prev.position), curr.height, curr.width, curr.feedrate, prev.actual_feedrate,
+                    curr.mm3_per_mm, curr.fan_speed, curr.temperature, 0.0f, convert(curr.extrusion_role), curr_type,
+                    static_cast<uint32_t>(curr.gcode_id), layer_id,
+                    static_cast<uint8_t>(curr.extruder_id), static_cast<uint8_t>(curr.cp_color_id), { 0.0f, 0.0f },
+                    /* ORCA: Add Pressure Advance visualization support */ 0.0f, curr.pressure_advance,
+                    /* ORCA: Add Acceleration visualization support */ curr.acceleration,
+                    /* ORCA: Add Jerk visualization support */ curr.jerk };
 #else
-            const libvgcode::PathVertex vertex = { xform_pos(prev.position), curr.height, curr.width, curr.feedrate, prev.actual_feedrate,
-                curr.mm3_per_mm, curr.fan_speed, curr.temperature, convert(curr.extrusion_role), curr_type,
-                static_cast<uint32_t>(curr.gcode_id), layer_id,
-                static_cast<uint8_t>(curr.extruder_id), static_cast<uint8_t>(curr.cp_color_id), { 0.0f, 0.0f },
-                /* ORCA: Add Pressure Advance visualization support */ 0.0f, curr.pressure_advance,
-                /* ORCA: Add Acceleration visualization support */ curr.acceleration,
-                /* ORCA: Add Jerk visualization support */ curr.jerk };
+                const libvgcode::PathVertex vertex = { xform_pos(prev.position), curr.height, curr.width, curr.feedrate, prev.actual_feedrate,
+                    curr.mm3_per_mm, curr.fan_speed, curr.temperature, convert(curr.extrusion_role), curr_type,
+                    static_cast<uint32_t>(curr.gcode_id), layer_id,
+                    static_cast<uint8_t>(curr.extruder_id), static_cast<uint8_t>(curr.cp_color_id), { 0.0f, 0.0f },
+                    /* ORCA: Add Pressure Advance visualization support */ 0.0f, curr.pressure_advance,
+                    /* ORCA: Add Acceleration visualization support */ curr.acceleration,
+                    /* ORCA: Add Jerk visualization support */ curr.jerk };
 #endif // VGCODE_ENABLE_COG_AND_TOOL_MARKERS
-            ret.vertices.emplace_back(vertex);
-        }
+                ret.vertices.push_back(vertex);
+            }
 
 #if VGCODE_ENABLE_COG_AND_TOOL_MARKERS
-        const libvgcode::PathVertex vertex = { xform_pos(curr.position), curr.height, curr.width, curr.feedrate, curr.actual_feedrate,
-            curr.mm3_per_mm, curr.fan_speed, curr.temperature,
-            result.filament_densities[curr.extruder_id] * curr.mm3_per_mm * (curr.position - prev.position).norm(),
-            convert(curr.extrusion_role), curr_type, static_cast<uint32_t>(curr.gcode_id), layer_id,
-            static_cast<uint8_t>(curr.extruder_id), static_cast<uint8_t>(curr.cp_color_id), curr.time,
-            /* ORCA: Add Pressure Advance visualization support */ 0.0f, curr.pressure_advance,
-            /* ORCA: Add Acceleration visualization support */ curr.acceleration,
-            /* ORCA: Add Jerk visualization support */ curr.jerk };
+            const libvgcode::PathVertex vertex = { xform_pos(curr.position), curr.height, curr.width, curr.feedrate, curr.actual_feedrate,
+                curr.mm3_per_mm, curr.fan_speed, curr.temperature,
+                result.filament_densities[curr.extruder_id] * curr.mm3_per_mm * (curr.position - prev.position).norm(),
+                convert(curr.extrusion_role), curr_type, static_cast<uint32_t>(curr.gcode_id), layer_id,
+                static_cast<uint8_t>(curr.extruder_id), static_cast<uint8_t>(curr.cp_color_id), curr.time,
+                /* ORCA: Add Pressure Advance visualization support */ 0.0f, curr.pressure_advance,
+                /* ORCA: Add Acceleration visualization support */ curr.acceleration,
+                /* ORCA: Add Jerk visualization support */ curr.jerk };
 #else
-        const libvgcode::PathVertex vertex = { xform_pos(curr.position), curr.height, curr.width, curr.feedrate, curr.actual_feedrate,
-            curr.mm3_per_mm, curr.fan_speed, curr.temperature, convert(curr.extrusion_role), curr_type,
-            static_cast<uint32_t>(curr.gcode_id), layer_id,
-            static_cast<uint8_t>(curr.extruder_id), static_cast<uint8_t>(curr.cp_color_id), curr.time,
-            /* ORCA: Add Pressure Advance visualization support */ 0.0f, curr.pressure_advance,
-            /* ORCA: Add Acceleration visualization support */ curr.acceleration,
-            /* ORCA: Add Jerk visualization support */ curr.jerk };
+            const libvgcode::PathVertex vertex = { xform_pos(curr.position), curr.height, curr.width, curr.feedrate, curr.actual_feedrate,
+                curr.mm3_per_mm, curr.fan_speed, curr.temperature, convert(curr.extrusion_role), curr_type,
+                static_cast<uint32_t>(curr.gcode_id), layer_id,
+                static_cast<uint8_t>(curr.extruder_id), static_cast<uint8_t>(curr.cp_color_id), curr.time,
+                /* ORCA: Add Pressure Advance visualization support */ 0.0f, curr.pressure_advance,
+                /* ORCA: Add Acceleration visualization support */ curr.acceleration,
+                /* ORCA: Add Jerk visualization support */ curr.jerk };
 #endif // VGCODE_ENABLE_COG_AND_TOOL_MARKERS
-        ret.vertices.emplace_back(vertex);
-    }
-    assert(ret.vertices.size() == vertices_count);
-    // A no-op when the count above is exact; restores the exact fit if the count ever drifts.
+            ret.vertices.push_back(vertex);
+        }
+        assert(ret.vertices.size() == vertices_count);
+    });
+    // Trims the list of shared fields, the length of which is not known beforehand.
     ret.vertices.shrink_to_fit();
 
     // Note: the belt designed-view anchoring (recovering the per-object placement/
@@ -339,7 +349,7 @@ GCodeInputData convert(const Slic3r::GCodeProcessorResult& result, const std::ve
 }
 
 static void convert_lines_to_vertices(const Slic3r::Lines& lines, const std::vector<float>& widths, const std::vector<float>& heights,
-    float top_z, size_t layer_id, size_t extruder_id, size_t color_id, EGCodeExtrusionRole extrusion_role, bool closed, std::vector<PathVertex>& vertices)
+    float top_z, size_t layer_id, size_t extruder_id, size_t color_id, EGCodeExtrusionRole extrusion_role, bool closed, PathVertices& vertices)
 {
     if (lines.empty())
         return;
@@ -362,10 +372,10 @@ static void convert_lines_to_vertices(const Slic3r::Lines& lines, const std::vec
                 0.0f, 0.0f, 0.0f, extrusion_role, EMoveType::Noop, 0, static_cast<uint32_t>(layer_id),
                 static_cast<uint8_t>(extruder_id), static_cast<uint8_t>(color_id), { 0.0f, 0.0f } };
 #endif // VGCODE_ENABLE_COG_AND_TOOL_MARKERS
-            vertices.emplace_back(vertex);
+            vertices.push_back(vertex);
             // add the starting vertex of the segment
             vertex.type = EMoveType::Extrude;
-            vertices.emplace_back(vertex);
+            vertices.push_back(vertex);
         }
         // add the ending vertex of the segment
         const Slic3r::Vec2f b = unscale(line.b).cast<float>();
@@ -378,12 +388,12 @@ static void convert_lines_to_vertices(const Slic3r::Lines& lines, const std::vec
             0.0f, 0.0f, 0.0f, extrusion_role, EMoveType::Extrude, 0, static_cast<uint32_t>(layer_id),
             static_cast<uint8_t>(extruder_id), static_cast<uint8_t>(color_id), { 0.0f, 0.0f } };
 #endif // VGCODE_ENABLE_COG_AND_TOOL_MARKERS
-        vertices.emplace_back(vertex);
+        vertices.push_back(vertex);
     }
 }
 
 static void convert_to_vertices(const Slic3r::ExtrusionPath& extrusion_path, float print_z, size_t layer_id, size_t extruder_id, size_t color_id,
-    EGCodeExtrusionRole extrusion_role, const Slic3r::Point& shift, std::vector<PathVertex>& vertices)
+    EGCodeExtrusionRole extrusion_role, const Slic3r::Point& shift, PathVertices& vertices)
 {
     Slic3r::Polyline polyline = extrusion_path.polyline.to_polyline();
     polyline.remove_duplicate_points();
@@ -395,7 +405,7 @@ static void convert_to_vertices(const Slic3r::ExtrusionPath& extrusion_path, flo
 }
 
 static void convert_to_vertices(const Slic3r::ExtrusionMultiPath& extrusion_multi_path, float print_z, size_t layer_id, size_t extruder_id,
-    size_t color_id, EGCodeExtrusionRole extrusion_role, const Slic3r::Point& shift, std::vector<PathVertex>& vertices)
+    size_t color_id, EGCodeExtrusionRole extrusion_role, const Slic3r::Point& shift, PathVertices& vertices)
 {
     Slic3r::Lines lines;
     std::vector<float> widths;
@@ -413,7 +423,7 @@ static void convert_to_vertices(const Slic3r::ExtrusionMultiPath& extrusion_mult
 }
 
 static void convert_to_vertices(const Slic3r::ExtrusionLoop& extrusion_loop, float print_z, size_t layer_id, size_t extruder_id, size_t color_id,
-    EGCodeExtrusionRole extrusion_role, const Slic3r::Point& shift, std::vector<PathVertex>& vertices)
+    EGCodeExtrusionRole extrusion_role, const Slic3r::Point& shift, PathVertices& vertices)
 {
     Slic3r::Lines lines;
     std::vector<float> widths;
@@ -432,10 +442,10 @@ static void convert_to_vertices(const Slic3r::ExtrusionLoop& extrusion_loop, flo
 
 // forward declaration
 static void convert_to_vertices(const Slic3r::ExtrusionEntityCollection& extrusion_entity_collection, float print_z, size_t layer_id,
-    size_t extruder_id, size_t color_id, EGCodeExtrusionRole extrusion_role, const Slic3r::Point& shift, std::vector<PathVertex>& vertices);
+    size_t extruder_id, size_t color_id, EGCodeExtrusionRole extrusion_role, const Slic3r::Point& shift, PathVertices& vertices);
 
 static void convert_to_vertices(const Slic3r::ExtrusionEntity& extrusion_entity, float print_z, size_t layer_id, size_t extruder_id, size_t color_id,
-    EGCodeExtrusionRole extrusion_role, const Slic3r::Point& shift, std::vector<PathVertex>& vertices)
+    EGCodeExtrusionRole extrusion_role, const Slic3r::Point& shift, PathVertices& vertices)
 {
     auto* extrusion_path = dynamic_cast<const Slic3r::ExtrusionPath*>(&extrusion_entity);
     if (extrusion_path != nullptr)
@@ -460,7 +470,7 @@ static void convert_to_vertices(const Slic3r::ExtrusionEntity& extrusion_entity,
 }
 
 static void convert_to_vertices(const Slic3r::ExtrusionEntityCollection& extrusion_entity_collection, float print_z, size_t layer_id,
-    size_t extruder_id, size_t color_id, EGCodeExtrusionRole extrusion_role, const Slic3r::Point& shift, std::vector<PathVertex>& vertices)
+    size_t extruder_id, size_t color_id, EGCodeExtrusionRole extrusion_role, const Slic3r::Point& shift, PathVertices& vertices)
 {
     for (const Slic3r::ExtrusionEntity* extrusion_entity : extrusion_entity_collection.entities) {
         if (extrusion_entity != nullptr)
@@ -470,7 +480,7 @@ static void convert_to_vertices(const Slic3r::ExtrusionEntityCollection& extrusi
 
 struct VerticesData
 {
-    std::vector<PathVertex> vertices;
+    PathVertices vertices;
     std::vector<float> layers_zs;
 };
 
@@ -875,9 +885,8 @@ GCodeInputData convert(const Slic3r::Print& print, const std::vector<std::string
                 ++idx;
             // We have found a vertex above current layer_z. Let's copy the vertices into the output
             // and remember where to start when we process another layer.
-            ret.vertices.insert(ret.vertices.end(),
-                                data[obj_idx].vertices.begin() + start_idx,
-                                data[obj_idx].vertices.begin() + idx);
+            for (size_t i = start_idx; i < idx; ++i)
+                ret.vertices.push_back(data[obj_idx].vertices[i]);
             vert_indices[obj_idx] = idx;
         }
     }

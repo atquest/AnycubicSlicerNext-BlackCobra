@@ -10,17 +10,13 @@ body
 	overflow: auto;
 }
 
-#SlicerIcon
-{
-
-}
-
 #Title
 {
 	height:20mm;
 	line-height: 20mm;
-	font-size: 6mm;
-	color: #009688;
+	font-size: 9mm;
+	font-weight: bold;
+	color: var(--main-color);
 }
 
 #STip

@@ -42,10 +42,6 @@ public:
 
     void SetLabel(const wxString& label) override;
 
-    bool SetForegroundColour(wxColour const & colour) override;
-
-    bool SetBackgroundColour(wxColour const & color) override;
-
     bool SetBottomColour(wxColour const &color);
 
     void SetMinSize(const wxSize& size) override;

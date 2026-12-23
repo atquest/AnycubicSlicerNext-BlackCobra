@@ -45,6 +45,12 @@ public:
 	// And makes replases befor parsing
 	// replace_map containes old_value->new_value
 	static NSVGimage* nsvgParseFromFileWithReplace(const char* filename, const char* units, float dpi, const std::map<std::string, std::string>& replaces);
+	// Colors of an icon, by its name without folder and extension, that differ from the file in the given theme.
+	static std::map<std::string, std::string> theme_replaces(const std::string& icon_name, bool dark_mode);
+	// Whether an icon that is loaded by file belongs to the dark theme. An icon without a dark version follows the theme in use.
+	static bool is_dark_icon(const std::string& filename, bool dark_mode);
+	// Parses an icon for the canvas, in the accent color of the theme it belongs to.
+	static NSVGimage* parse_canvas_icon(const std::string& filename, const std::map<std::string, std::string>& more_replaces = {});
 	// Load svg from resources/icons. bitmap_key is given without the .svg suffix. SVG will be rasterized to provided height/width.
     wxBitmap* 		load_svg(const std::string &bitmap_key, unsigned width = 0, unsigned height = 0, const bool grayscale = false, const bool dark_mode = false, const std::string& new_color = "", const float scale_in_center = 0.f);
     //Load background image of semi transparent material with color,

@@ -119,15 +119,15 @@ namespace Slic3r::GUI::GLGizmoUtils {
         ImVec2      p       = ImGui::GetCursorScreenPos();
         bool        clicked = ImGui::InvisibleButton(id, btn_sz);
         ImDrawList* dl      = ImGui::GetWindowDrawList();
-        bool        is_dark = ImGuiWrapper::COL_WINDOW_BG.x != ImGui::GetStyleColorVec4(ImGuiCol_WindowBg).x;
-        ImVec4      col     = is_dark ? ImGuiWrapper::COL_ORCA_DARK       : ImGuiWrapper::COL_ORCA;
-        ImVec4      col_hvr = is_dark ? ImGuiWrapper::COL_ORCA_HOVER_DARK : ImGuiWrapper::COL_ORCA_HOVER;
+        ImVec4      col     = ImGuiWrapper::COL_ORCA;
+        ImVec4      col_hvr = ImGuiWrapper::COL_ORCA_HOVER;
         dl->AddCircleFilled(
             ImVec2(p.x + btn_sz.x * .5f, p.y + btn_sz.y * .5f),
             btn_sz.x * .5f,
             ImGui::ColorConvertFloat4ToU32((ImGui::IsItemActive()||ImGui::IsItemHovered()) ? col_hvr : col)
         );
-        dl->AddImage(textureID, ImVec2(p.x + btn_pad, p.y + btn_pad), ImVec2(p.x + btn_sz.x - btn_pad, p.y + btn_sz.y - btn_pad));
+        dl->AddImage(textureID, ImVec2(p.x + btn_pad, p.y + btn_pad), ImVec2(p.x + btn_sz.x - btn_pad, p.y + btn_sz.y - btn_pad),
+                     ImVec2(0.f, 0.f), ImVec2(1.f, 1.f), ImGui::ColorConvertFloat4ToU32(ImGuiWrapper::COL_ON_ORCA)); // the icon is white
 
         return clicked;
     }

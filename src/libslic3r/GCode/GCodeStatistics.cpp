@@ -82,7 +82,7 @@ std::string gcode_statistics_json(const GCodeProcessorResult &result)
     double                         travel_time = 0.;
 
     // As the preview sums them: a layer takes the time of all its moves, a feature that of its extrusions.
-    for (const GCodeProcessorResult::MoveVertex &move : result.moves) {
+    result.all_moves([&](const GCodeProcessorResult::MoveVertex &move) {
         if (layers.size() <= move.layer_id)
             layers.resize(move.layer_id + 1);
         Layer       &layer = layers[move.layer_id];
@@ -94,7 +94,7 @@ std::string gcode_statistics_json(const GCodeProcessorResult &result)
         }
         // A vertex added inside a move to show its acceleration repeats the move's extrusion.
         if (move.type != EMoveType::Extrude || move.internal_only)
-            continue;
+            return true;
         if (move.extrusion_role != erCustom)
             layer.z = move.position.z();
         Usage usage;
@@ -105,7 +105,8 @@ std::string gcode_statistics_json(const GCodeProcessorResult &result)
         layer.total.weight += usage.weight;
         layer.features[move.extrusion_role].add(usage);
         features[move.extrusion_role].add(usage);
-    }
+        return true;
+    });
 
     // As the preview's filament table, which counts the flush too.
     const PrintEstimatedStatistics &stats  = result.print_statistics;

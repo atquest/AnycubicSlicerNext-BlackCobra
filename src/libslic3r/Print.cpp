@@ -5890,6 +5890,7 @@ void Print::reload_gcode_moves(GCodeProcessorResult* result) const
 
     GCodeProcessorResult& reloaded = processor.result();
     std::lock_guard<std::mutex> lock(result->result_mutex);
+    result->packed_moves.clear();
     result->moves      = std::move(reloaded.moves);
     result->lines_ends = std::move(reloaded.lines_ends);
 }

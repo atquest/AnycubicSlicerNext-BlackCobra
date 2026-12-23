@@ -132,7 +132,7 @@ body {
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: #ffffff;
+  color: var(--button-fg-light);
   box-sizing: border-box;
   text-align: left;
   font: inherit;
@@ -144,7 +144,7 @@ body {
 .explore-menu-item:focus-visible,
 .explore-menu-item.selected {
   outline: none;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(128, 128, 128, 0.3);
 }
 
 .left-btn {
@@ -986,8 +986,8 @@ body.pane-resizing {
 }
 
 .plugin-checkbox-input:checked + .plugin-checkbox-mark {
-  border-color: #009688;
-  background: #009688;
+  border-color: var(--main-color);
+  background: var(--main-color);
 }
 
 .plugin-checkbox-input:checked + .plugin-checkbox-mark::after {
@@ -997,15 +997,15 @@ body.pane-resizing {
   top: 1px;
   width: 3px;
   height: 6px;
-  border: solid #fff;
+  border: solid var(--button-fg-light);
   border-width: 0 1.5px 1.5px 0;
   transform: rotate(45deg);
 }
 
 .plugin-checkbox-input:indeterminate + .plugin-checkbox-mark,
 .plugin-checkbox.mixed .plugin-checkbox-mark {
-  border-color: #009688;
-  background: #009688;
+  border-color: var(--main-color);
+  background: var(--main-color);
 }
 
 .plugin-checkbox-input:indeterminate + .plugin-checkbox-mark::after,
@@ -1016,7 +1016,7 @@ body.pane-resizing {
   top: 5px;
   width: 6px;
   height: 0;
-  border: solid #fff;
+  border: solid var(--button-fg-light);
   border-width: 1.5px 0 0 0;
   transform: none;
 }
@@ -1028,7 +1028,7 @@ body.pane-resizing {
 .plugin-checkbox.loading .plugin-checkbox-mark {
   border-radius: 50%;
   border-color: #b7c0ca;
-  border-top-color: #009688;
+  border-top-color: var(--main-color);
   background: transparent;
   opacity: 1;
   animation: plugin-checkbox-spin 0.8s linear infinite;
@@ -1094,7 +1094,7 @@ body.pane-resizing {
 }
 
 .detail-tab.active {
-  border-bottom-color: #009688;
+  border-bottom-color: var(--main-color);
   color: var(--text);
 }
 

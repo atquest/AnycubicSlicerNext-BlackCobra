@@ -41,9 +41,9 @@ const wxColour& title_colour(PlateState state)
 
 const wxColour& line_colour(PlateState state)
 {
-    static const wxColour grey("#6B7477"), teal("#00B8A5"), green("#4CC35A"), orange("#FFA64A"), red("#F0554A");
+    static const wxColour grey("#6B7477"), cream("#ECE7DA"), green("#4CC35A"), orange("#FFA64A"), red("#F0554A");
     switch (state) {
-    case PlateState::Slicing: return teal;
+    case PlateState::Slicing: return cream;
     case PlateState::Ready: return green;
     case PlateState::Stale: return orange;
     case PlateState::Failed: return red;
@@ -118,7 +118,17 @@ int PlateTimeStatus::text_width() const
     return width;
 }
 
-wxSize PlateTimeStatus::DoGetBestClientSize() const { return {m_width, FromDIP(34)}; }
+wxSize PlateTimeStatus::DoGetBestClientSize() const
+{
+    // On Linux the text can be scaled without the pixels: make room for both lines of text and the line under them.
+    int text_height = 0;
+    for (const wxFont* font : {&Label::Head_12, &Label::Body_10}) {
+        int width = 0, height = 0;
+        GetTextExtent("0", &width, &height, nullptr, nullptr, font);
+        text_height += height;
+    }
+    return {m_width, std::max(FromDIP(34), text_height + FromDIP(4))};
+}
 
 void PlateTimeStatus::on_paint(wxPaintEvent&)
 {

@@ -74,7 +74,7 @@ body
 {
 	font-size:28px;
 	line-height: 28px;
-	color: #009688;
+	color: var(--main-color);
 	padding: 0px 10mm;
 }
 
@@ -115,7 +115,7 @@ body
 /*---HyperLink---*/
 .HyperLink
 {
-	color: #009688;
+	color: var(--main-color);
 	text-decoration: underline;
     font-weight: 700;
 	cursor: pointer;
@@ -153,7 +153,7 @@ input[type="checkbox"]::before {
 	width: 0.8em;
 	height: 0.8em;
 	transform: scale(0);
-	box-shadow: inset 1em 1em #FFFFFF;
+	box-shadow: inset 1em 1em var(--button-fg-light);
 }
 
 input[type="checkbox"]:is(:checked, :indeterminate) {

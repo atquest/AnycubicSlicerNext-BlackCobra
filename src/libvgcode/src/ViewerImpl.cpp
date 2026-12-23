@@ -982,7 +982,7 @@ void ViewerImpl::reset()
     m_travels_time = { 0.0f, 0.0f };
     // swap rather than clear: these are sized by the print, and a reset means the memory
     // should go back, not sit reserved until the next load
-    std::vector<PathVertex>().swap(m_vertices);
+    m_vertices.clear();
     std::vector<ColorWithAlpha>().swap(m_vertices_colors);
     m_has_translucent_colors = false;
     m_enabled_translucent_segments_count = 0;
@@ -1027,25 +1027,26 @@ void ViewerImpl::reset()
 // to position and heights_widths_angles vectors
 
 // whether a line is drawn from vertex i to vertex i + 1
-static bool is_line(const std::vector<PathVertex>& vertices, size_t i)
+static bool is_line(const PathVertices& vertices, size_t i)
 {
-    return i + 1 < vertices.size() && vertices[i + 1].position != vertices[i].position &&
-           vertices[i + 1].type == vertices[i].type && vertices[i].type != EMoveType::Seam;
+    return i + 1 < vertices.size() && vertices.own(i + 1).position != vertices.own(i).position &&
+           vertices.shared(i + 1).type == vertices.shared(i).type && vertices.shared(i).type != EMoveType::Seam;
 }
 
 // ORCA: whether two lines meet at vertex i, also across the vertex repeated in place that starts a path split
 // where a value the preview colors by changes, see starts_path() in LibVGCodeWrapper.cpp
-static bool is_joint(const std::vector<PathVertex>& vertices, size_t i)
+static bool is_joint(const PathVertices& vertices, size_t i)
 {
     auto repeated = [&vertices](size_t j) {
-        return j + 1 < vertices.size() && vertices[j + 1].position == vertices[j].position && vertices[j + 1].type == vertices[j].type;
+        return j + 1 < vertices.size() && vertices.own(j + 1).position == vertices.own(j).position &&
+               vertices.shared(j + 1).type == vertices.shared(j).type;
     };
     const bool before = i > 0 && (is_line(vertices, i - 1) || (i > 1 && repeated(i - 1) && is_line(vertices, i - 2)));
     const bool after = is_line(vertices, i) || (repeated(i) && is_line(vertices, i + 1));
     return before && after;
 }
 
-static void extract_pos_and_or_hwa(const std::vector<PathVertex>& vertices, float travels_radius, float wipes_radius, BitSet<>& valid_lines_bitset,
+static void extract_pos_and_or_hwa(const PathVertices& vertices, float travels_radius, float wipes_radius, BitSet<>& valid_lines_bitset,
     std::vector<Vec4>* positions = nullptr, std::vector<Vec4>* heights_widths_angles = nullptr, bool update_bitset = false) {
   static constexpr const Vec3 ZERO = { 0.0f, 0.0f, 0.0f };
     if (positions == nullptr && heights_widths_angles == nullptr)
@@ -1063,9 +1064,9 @@ static void extract_pos_and_or_hwa(const std::vector<PathVertex>& vertices, floa
         const PathVertex& v = vertices[i];
         const EMoveType move_type = v.type;
         const bool prev_line_valid = i > 0 && valid_lines_bitset[i - 1];
-        const Vec3 prev_line = prev_line_valid ? v.position - vertices[i - 1].position : ZERO;
+        const Vec3 prev_line = prev_line_valid ? v.position - vertices.own(i - 1).position : ZERO;
         const bool this_line_valid = is_line(vertices, i);
-        const Vec3 this_line = this_line_valid ? vertices[i + 1].position - v.position : ZERO;
+        const Vec3 this_line = this_line_valid ? vertices.own(i + 1).position - v.position : ZERO;
 
         if (this_line_valid) {
             // there is a valid path between point i and i+1.
@@ -1181,9 +1182,9 @@ void ViewerImpl::load(GCodeInputData&& gcode_data)
     }
 
     // Populate layer_duration for each vertex from the accumulated layer times
-    for (PathVertex& v : m_vertices) {
+    m_vertices.update_shared([this](PathVertexFields::Shared& v) {
         v.layer_duration = m_layers.get_layer_time(m_settings.time_mode, static_cast<size_t>(v.layer_id));
-    }
+    });
 
     // Index of the first vertex of each layer, walked back to front so that a layer with no
     // vertex of its own inherits the next layer's index and the array stays non-decreasing.
@@ -1191,7 +1192,7 @@ void ViewerImpl::load(GCodeInputData&& gcode_data)
         const uint32_t vertices_count = static_cast<uint32_t>(m_vertices.size());
         m_layer_first_vertex.assign(m_layers.count(), vertices_count);
         for (uint32_t i = vertices_count; i > 0; --i) {
-            const uint32_t layer_id = m_vertices[i - 1].layer_id;
+            const uint32_t layer_id = m_vertices.shared(i - 1).layer_id;
             if (layer_id < m_layer_first_vertex.size())
                 m_layer_first_vertex[layer_id] = i - 1;
         }
@@ -1213,7 +1214,7 @@ void ViewerImpl::load(GCodeInputData&& gcode_data)
             }
             if (i < m_vertices.size()) {
                 for (size_t j = 0; j < TIME_MODES_COUNT; ++j)
-                    running[j] += m_vertices[i].times[j];
+                    running[j] += m_vertices.own(i).times[j];
             }
         }
     }
@@ -1558,9 +1559,9 @@ void ViewerImpl::set_time_mode(ETimeMode mode)
     m_settings.time_mode = mode;
     m_settings.update_colors = true;
     // Update layer_duration for all vertices based on the new time mode
-    for (PathVertex& v : m_vertices) {
+    m_vertices.update_shared([this, mode](PathVertexFields::Shared& v) {
         v.layer_duration = m_layers.get_layer_time(mode, static_cast<size_t>(v.layer_id));
-    }
+    });
 }
 
 void ViewerImpl::set_layers_view_range(Interval::value_type min, Interval::value_type max)
@@ -1727,7 +1728,7 @@ float ViewerImpl::get_estimated_time_at(size_t id) const
         time = m_layer_start_times[mode][layer];
     }
     for (size_t i = first; i <= id; ++i)
-        time += m_vertices[i].times[mode];
+        time += m_vertices.own(i).times[mode];
     return time;
 }
 
@@ -1954,7 +1955,7 @@ size_t ViewerImpl::get_used_cpu_memory() const
     ret += m_used_extruders.size() * sizeof(std::map<uint8_t, ColorPrint>::value_type);
     ret += sizeof(m_extrusion_roles_colors);
     ret += sizeof(m_options_colors);
-    ret += STDVEC_MEMSIZE(m_vertices, PathVertex);
+    ret += m_vertices.size_in_bytes();
     ret += STDVEC_MEMSIZE(m_vertices_colors, ColorWithAlpha);
     for (const std::vector<float>& times : m_layer_start_times)
         ret += STDVEC_MEMSIZE(times, float);
@@ -2064,21 +2065,8 @@ void ViewerImpl::update_view_full_range()
             --last_it;
 
         // remove disabled trailing options, if any 
-        auto rev_first_it = std::make_reverse_iterator(first_it);
-        if (rev_first_it != m_vertices.rbegin())
-            --rev_first_it;
-        auto rev_last_it = std::make_reverse_iterator(last_it);
-        if (rev_last_it != m_vertices.rbegin())
-            --rev_last_it;
-
-        bool reduced = false;
-        while (rev_last_it != rev_first_it && !is_visible(*rev_last_it, m_settings)) {
-            ++rev_last_it;
-            reduced = true;
-        }
-
-        if (reduced && rev_last_it != m_vertices.rend())
-            last_it = rev_last_it.base() - 1;
+        while (last_it != first_it && !is_visible(*last_it, m_settings))
+            --last_it;
 
         if (travels_visible || wipes_visible) {
             // if the global range ends with a travel/wipe move, extend it to the travel/wipe end

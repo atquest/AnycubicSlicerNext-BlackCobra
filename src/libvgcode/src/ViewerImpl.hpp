@@ -171,9 +171,9 @@ public:
     void set_view_visible_range(Interval::value_type min, Interval::value_type max);
 
     size_t get_vertices_count() const { return m_vertices.size(); }
-    const PathVertex& get_current_vertex() const { return get_vertex_at(get_current_vertex_id()); }
+    PathVertex get_current_vertex() const { return get_vertex_at(get_current_vertex_id()); }
     size_t get_current_vertex_id() const { return static_cast<size_t>(m_view_range.get_visible()[1]); }
-    const PathVertex& get_vertex_at(size_t id) const {
+    PathVertex get_vertex_at(size_t id) const {
         return (id < m_vertices.size()) ? m_vertices[id] : PathVertex::DUMMY_PATH_VERTEX;
     }
     float get_estimated_time() const { return m_total_time[static_cast<size_t>(m_settings.time_mode)]; }
@@ -328,7 +328,7 @@ private:
     //
     // cpu buffer to store vertices
     //
-    std::vector<PathVertex> m_vertices;
+    PathVertices m_vertices;
 
     // Cache for the colors to reduce the need to recalculate colors of all the vertices.
     std::vector<ColorWithAlpha> m_vertices_colors;

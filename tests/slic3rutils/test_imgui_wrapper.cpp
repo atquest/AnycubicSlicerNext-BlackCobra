@@ -26,6 +26,7 @@
 #include "slic3r/GUI/KeyChord.hpp"
 #include "test_utils.hpp"
 
+#include <cstddef>
 #include <string>
 
 using Catch::Matchers::WithinAbs;
@@ -412,4 +413,71 @@ TEST_CASE("an active ImGui field claims every key, whether it edits text or not"
     f.frame([&] { f.draw_input(false); });
     CHECK(f.imgui.claim_key_event(key_event(wxEVT_KEY_DOWN, key, wxMOD_CONTROL)));
     CHECK(f.imgui.claim_key_event(key_event(wxEVT_KEY_UP, key, wxMOD_CONTROL)));
+}
+
+// Builds the canvas fonts on the CPU, the way ImGuiWrapper::init_font() does for one font.
+namespace {
+struct FontAtlas
+{
+    ImFontAtlas      atlas;
+    ImVector<ImWchar> ranges;
+    ImFont*          font{ nullptr };
+
+    explicit FontAtlas(const ImVector<ImWchar>& glyph_ranges) : ranges(glyph_ranges)
+    {
+        atlas.Flags |= ImFontAtlasFlags_NoPowerOfTwoHeight;
+        ImFontConfig cfg;
+        cfg.OversampleH = cfg.OversampleV = 1;
+        const std::string path = std::string(TEST_DATA_DIR) + "/../../resources/fonts/HarmonyOS_Sans_SC_Regular.ttf";
+        font = atlas.AddFontFromFileTTF(path.c_str(), 15.f, &cfg, ranges.Data);
+        atlas.Build();
+    }
+    size_t pixels() const { return size_t(atlas.TexWidth) * size_t(atlas.TexHeight); }
+    bool   has(ImWchar c) const { return font->FindGlyphNoFallback(c) != nullptr; }
+};
+} // namespace
+
+TEST_CASE("The canvas font holds the glyphs of the interface language only", "[ImGui][FontAtlas]")
+{
+    const ImWchar* dutch = ImFontAtlas().GetGlyphRangesOthers();
+    const FontAtlas atlas(ImGuiWrapper::font_glyph_ranges(dutch, false, {}));
+    REQUIRE(atlas.font != nullptr);
+    CHECK(atlas.has('A'));
+    CHECK(atlas.has(0x00EB)); // e with diaeresis
+    CHECK(atlas.has(0x2103)); // degree Celsius
+    CHECK(atlas.has(0x0416)); // Cyrillic zhe
+    CHECK_FALSE(atlas.has(0x4E2D));
+    CHECK(atlas.pixels() < 1024 * 1024);
+
+    const FontAtlas chinese(ImGuiWrapper::font_glyph_ranges(ImFontAtlas().GetGlyphRangesChineseFull(), true, {}));
+    CHECK(chinese.has(0x4E2D));
+}
+
+TEST_CASE("A glyph the canvas font lacks is reported once and can be added", "[ImGui][FontAtlas]")
+{
+    const ImWchar* dutch = ImFontAtlas().GetGlyphRangesOthers();
+    FontAtlas atlas(ImGuiWrapper::font_glyph_ranges(dutch, false, {}));
+    REQUIRE(atlas.font != nullptr);
+    CHECK(atlas.atlas.MissingGlyphs.empty());
+
+    atlas.font->FindGlyph('A');
+    CHECK(atlas.atlas.MissingGlyphs.empty());
+    atlas.font->FindGlyph(0x4E2D);
+    atlas.font->FindGlyph(0x4E2D);
+    REQUIRE(atlas.atlas.MissingGlyphs.Size == 1);
+
+    const FontAtlas extended(ImGuiWrapper::font_glyph_ranges(dutch, false, atlas.atlas.MissingGlyphs));
+    CHECK(extended.has(0x4E2D));
+    CHECK_FALSE(extended.has(0x4E2E));
+}
+
+TEST_CASE("A font atlas stays usable after its pixels are freed", "[ImGui][FontAtlas]")
+{
+    FontAtlas atlas(ImGuiWrapper::font_glyph_ranges(ImFontAtlas().GetGlyphRangesOthers(), false, {}));
+    REQUIRE(atlas.atlas.IsBuilt());
+    atlas.atlas.ClearTexData();
+    CHECK(atlas.atlas.IsBuilt());
+    CHECK(atlas.has('A'));
+    atlas.atlas.ClearFonts();
+    CHECK_FALSE(atlas.atlas.IsBuilt());
 }

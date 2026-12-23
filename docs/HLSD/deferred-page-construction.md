@@ -81,6 +81,10 @@ the code that yielded. A unit cannot be interrupted, so the largest unit bounds 
 click can wait.
 When nothing is pending the timer stops and the subsystem costs nothing.
 
+Pages that show a web page are left out of the queue. Each web view starts browser processes
+of its own, which take more memory than the rest of the app without a project, so they are
+built when their tab is first opened.
+
 The main window owns the scheduler because it owns what the tasks build, and clearing the
 queue with the window keeps a task from outliving its object. Each owner provides its own
 tasks, such as a tab, a dialog, the Prepare tab's settings page one option group at a

@@ -446,6 +446,8 @@ set(lisbslic3r_sources
     QuadricEdgeCollapse.hpp
     QuickSettings.cpp
     QuickSettings.hpp
+    ReleaseMemory.cpp
+    ReleaseMemory.hpp
     Semver.cpp
     ShortEdgeCollapse.cpp
     ShortEdgeCollapse.hpp

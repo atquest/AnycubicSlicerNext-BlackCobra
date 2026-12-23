@@ -37,21 +37,21 @@ SideButton::SideButton(wxWindow* parent, wxString text, wxString icon, long stly
     icon_offset = 0;
     text_orientation = HO_Left;
 
-    border_color.append(0x6B6B6B, StateColor::Disabled);
-    border_color.append(wxColour(0, 137, 123), StateColor::Pressed);
-    border_color.append(wxColour(38, 166, 154), StateColor::Hovered);
-    border_color.append(0x009688, StateColor::Normal);
+    border_color.append(0x6B6C6B, StateColor::Disabled);
+    border_color.append(0x00897C, StateColor::Pressed);
+    border_color.append(0x26A69B, StateColor::Hovered);
+    border_color.append(0x009689, StateColor::Normal);
     border_color.setTakeFocusedAsHovered(false);
 
-    text_color.append(0xACACAC, StateColor::Disabled);
-    text_color.append(0xFEFEFE, StateColor::Pressed);
-    text_color.append(0xFEFEFE, StateColor::Hovered);
-    text_color.append(0xFEFEFE, StateColor::Normal);
+    text_color.append(0xACACAD, StateColor::Disabled);
+    text_color.append(0xFEFEFC, StateColor::Pressed);
+    text_color.append(0xFEFEFC, StateColor::Hovered);
+    text_color.append(0xFEFEFC, StateColor::Normal);
 
-    background_color.append(0x6B6B6B, StateColor::Disabled);
-    background_color.append(wxColour(0, 137, 123), StateColor::Pressed);
-    background_color.append(wxColour(38, 166, 154), StateColor::Hovered);
-    background_color.append(0x009688, StateColor::Normal);
+    background_color.append(0x6B6C6B, StateColor::Disabled);
+    background_color.append(0x00897C, StateColor::Pressed);
+    background_color.append(0x26A69B, StateColor::Hovered);
+    background_color.append(0x009689, StateColor::Normal);
     background_color.setTakeFocusedAsHovered(false);
 
     SetBottomColour(wxColour("#3B4446"));
@@ -104,20 +104,6 @@ void SideButton::SetLabel(const wxString& label)
     wxWindow::SetLabel(label);
     messureSize();
     Refresh();
-}
-
-bool SideButton::SetForegroundColour(wxColour const &color)
-{
-    text_color = StateColor(color);
-    state_handler.update_binds();
-    return true;
-}
-
-bool SideButton::SetBackgroundColour(wxColour const& color)
-{
-    background_color = StateColor(color);
-    state_handler.update_binds();
-    return true;
 }
 
 bool SideButton::SetBottomColour(wxColour const& color)

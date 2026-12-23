@@ -18,6 +18,7 @@ set(LIBVGCODE_SOURCES
 	include/ColorPrint.hpp
     include/ColorRange.hpp
     include/GCodeInputData.hpp
+    include/PackedVector.hpp
     include/PathVertex.hpp
     include/Types.hpp
     include/Viewer.hpp

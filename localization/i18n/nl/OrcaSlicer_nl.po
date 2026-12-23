@@ -15850,12 +15850,16 @@ msgid "Custom"
 msgstr "Aangepast"
 
 # AI Translated
-msgid "Welcome to Orca Slicer"
-msgstr "Welkom bij Orca Slicer"
+msgid "Welcome to BlackCobra"
+msgstr "Welkom bij BlackCobra"
 
 # AI Translated
-msgid "Orca Slicer will be set up in several steps. Let's start!"
-msgstr "Orca Slicer wordt in een aantal stappen ingesteld. Laten we beginnen!"
+msgid "BlackCobra will be set up in several steps. Let's start!"
+msgstr "BlackCobra wordt in een aantal stappen ingesteld. Laten we beginnen!"
+
+# AI Translated
+msgid "Based on OrcaSlicer"
+msgstr "Gebaseerd op OrcaSlicer"
 
 # AI Translated
 msgid "Get Started"

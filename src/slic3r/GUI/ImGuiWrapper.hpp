@@ -63,6 +63,9 @@ class ImGuiWrapper
     bool m_font_cjk{ false };
     bool m_is_korean{ false };
     float m_font_size{ 18.0 };
+    ImVector<ImWchar> m_font_ranges;      // referred to by the fonts, so they live as long
+    ImVector<ImWchar> m_large_font_ranges;
+    ImVector<ImWchar> m_requested_glyphs; // characters texts used that the ranges above did not have
     unsigned m_font_texture{ 0 };
     unsigned m_font_another_texture{ 0 };
     float m_style_scaling{ 1.0 };
@@ -216,6 +219,10 @@ public:
     bool push_bold_font();
     bool pop_bold_font();
     // For a single headline number: digits, Latin letters and the words of a print duration.
+    // The characters built into the canvas fonts. The ideographs are only part of it for the languages written with
+    // them; any other character is added once a text needs it, see new_frame().
+    static ImVector<ImWchar> font_glyph_ranges(const ImWchar* language_ranges, bool cjk, const ImVector<ImWchar>& requested);
+
     void push_large_bold_font();
     void pop_large_bold_font();
     bool push_font_by_name(std::string font_name);
@@ -408,11 +415,16 @@ public:
     static const ImVec4 COL_TOOLBAR_BG_DARK;
     static const ImVec4 COL_SEPARATOR;
     static const ImVec4 COL_SEPARATOR_DARK;
-    static const ImVec4 COL_ORCA;
+    // The accent color and what goes with it in the current theme.
+    static ImVec4 COL_ORCA;
+    static ImVec4 COL_ORCA_HOVER;
+    static ImVec4 COL_ON_ORCA; // text and check marks on COL_ORCA
+    static ImVec4 COL_HEADER;  // selected and hovered items in menus and lists
+    static ImVec4 COL_MODIFIED;
+    // The accent color on overlays that are dark in both themes.
     static const ImVec4 COL_ORCA_DARK;
-    static const ImVec4 COL_ORCA_HOVER;
-    static const ImVec4 COL_ORCA_HOVER_DARK;
-    static const ImVec4 COL_MODIFIED;
+    // Opacity of the panels over the canvas: their text stays readable on a light canvas too.
+    static constexpr float OVERLAY_ALPHA = 0.92f;
     static const ImVec4 COL_WARNING;
 
     //BBS
@@ -445,6 +457,7 @@ private:
     void init_style();
     void render_draw_data(ImDrawData *draw_data);
     void destroy_font();
+    bool has_new_missing_glyphs() const;
     std::vector<unsigned char> load_svg(const std::string& bitmap_name, unsigned target_width, unsigned target_height, unsigned *outwidth, unsigned *outheight);
 
     static const char* clipboard_get(void* user_data);

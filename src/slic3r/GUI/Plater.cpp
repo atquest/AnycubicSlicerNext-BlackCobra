@@ -18330,6 +18330,7 @@ void Plater::load_gcode(const wxString& filename)
         return;
     }
     *current_result = std::move(processor.extract_result());
+    current_result->pack_moves();
     //current_result->filename = filename;
 
     BedType bed_type = current_result->bed_type;
@@ -22859,7 +22860,7 @@ int Plater::select_plate(int plate_index, bool need_slice)
             if (is_preview_shown())
             {
                 if (need_slice) { //from preview's thumbnail
-                    if ((invalidated & PrintBase::APPLY_STATUS_INVALIDATED) || (gcode_result->moves.empty())){
+                    if ((invalidated & PrintBase::APPLY_STATUS_INVALIDATED) || (!gcode_result->has_moves())){
                         if (invalidated & PrintBase::APPLY_STATUS_INVALIDATED)
                             part_plate->update_slice_result_valid_state(false);
                         p->process_completed_with_error = -1;

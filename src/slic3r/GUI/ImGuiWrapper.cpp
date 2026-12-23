@@ -22,6 +22,7 @@
 #include "libslic3r/Polygon.hpp"
 #include "libslic3r/BoundingBox.hpp"
 #include "slic3r/GUI/GUI_Utils.hpp"
+#include "slic3r/GUI/Widgets/StateColor.hpp"
 #include "slic3r/GUI/PrintTimeText.hpp"
 #include "libslic3r/Exception.hpp"
 #include <tuple>
@@ -192,7 +193,7 @@ const ImVec4 ImGuiWrapper::COL_GREY_DARK         = { 0.333f, 0.333f, 0.333f, 1.0
 const ImVec4 ImGuiWrapper::COL_GREY_LIGHT        = { 0.4f, 0.4f, 0.4f, 1.0f };
 const ImVec4 ImGuiWrapper::COL_ORANGE_DARK       = { 0.757f, 0.404f, 0.216f, 1.0f };
 const ImVec4 ImGuiWrapper::COL_ORANGE_LIGHT      = to_ImVec4(ColorRGBA::ORANGE());
-const ImVec4 ImGuiWrapper::COL_WINDOW_BACKGROUND = { 0.1f, 0.1f, 0.1f, 0.8f };
+const ImVec4 ImGuiWrapper::COL_WINDOW_BACKGROUND = { 31 / 255.f, 32 / 255.f, 35 / 255.f, 0.8f };
 const ImVec4 ImGuiWrapper::COL_BUTTON_BACKGROUND = COL_ORANGE_DARK;
 const ImVec4 ImGuiWrapper::COL_BUTTON_HOVERED    = COL_ORANGE_LIGHT;
 const ImVec4 ImGuiWrapper::COL_BUTTON_ACTIVE     = COL_BUTTON_HOVERED;
@@ -202,21 +203,24 @@ const ImVec4 ImGuiWrapper::COL_RED               = ImVec4(1.0f, 0.0f, 0.0f, 1.0f
 const ImVec4 ImGuiWrapper::COL_GREEN             = ImVec4(0.0f, 1.0f, 0.0f, 1.0f);
 const ImVec4 ImGuiWrapper::COL_BLUE              = ImVec4(0.0f, 0.0f, 1.0f, 1.0f);
 const ImVec4 ImGuiWrapper::COL_BLUE_LIGHT        = ImVec4(0.122f, 0.557f, 0.918f, 1.0f);
-const ImVec4 ImGuiWrapper::COL_GREEN_LIGHT       = { 0.f, 156 / 255.f, 136 / 255.f, 0.25f }; // ORCA used on various places like text selection bg. Replaced with orca color
+const ImVec4 ImGuiWrapper::COL_GREEN_LIGHT       = { 26 / 255.f, 87 / 255.f, 176 / 255.f, 0.25f }; // Text selection
 const ImVec4 ImGuiWrapper::COL_HOVER             = { 0.933f, 0.933f, 0.933f, 1.0f };
 const ImVec4 ImGuiWrapper::COL_ACTIVE            = { 0.675f, 0.675f, 0.675f, 1.0f };
 const ImVec4 ImGuiWrapper::COL_SEPARATOR         = { 0.93f, 0.93f, 0.93f, 1.0f };
-const ImVec4 ImGuiWrapper::COL_SEPARATOR_DARK    = { 0.24f, 0.24f, 0.27f, 1.0f };
+const ImVec4 ImGuiWrapper::COL_SEPARATOR_DARK    = { 52 / 255.f, 54 / 255.f, 59 / 255.f, 1.f };
 const ImVec4 ImGuiWrapper::COL_TITLE_BG          = { 0.745f, 0.745f, 0.745f, 1.0f };
 const ImVec4 ImGuiWrapper::COL_WINDOW_BG         = { 1.000f, 1.000f, 1.000f, 1.0f };
-const ImVec4 ImGuiWrapper::COL_WINDOW_BG_DARK    = { 45 / 255.f, 45 / 255.f, 49 / 255.f, 1.f };
+const ImVec4 ImGuiWrapper::COL_WINDOW_BG_DARK    = { 31 / 255.f, 32 / 255.f, 35 / 255.f, 1.f };
 const ImVec4 ImGuiWrapper::COL_TOOLBAR_BG        = { 250 / 255.f, 250 / 255.f, 250 / 255.f, 1.f }; // ORCA color matches with toolbar_background.png
-const ImVec4 ImGuiWrapper::COL_TOOLBAR_BG_DARK   = { 57  / 255.f, 60  / 255.f, 66  / 255.f, 1.f }; // ORCA color matches with toolbar_background_dark.png
-const ImVec4 ImGuiWrapper::COL_ORCA              = to_ImVec4(ColorRGBA::ORCA());
-const ImVec4 ImGuiWrapper::COL_ORCA_DARK         = { 0.f       , 103 / 255.f, 91  / 255.f, 1.f };
-const ImVec4 ImGuiWrapper::COL_ORCA_HOVER        = { 38 / 255.f, 166 / 255.f, 154 / 255.f, 1.f };
-const ImVec4 ImGuiWrapper::COL_ORCA_HOVER_DARK   = { 0.f       , 129 / 255.f, 114  / 255.f, 1.f };
-const ImVec4 ImGuiWrapper::COL_MODIFIED          = { 253.f / 255.f, 111.f / 255.f, 40.f / 255.f, 1}; // ORCA same color with m_color_label_modified
+const ImVec4 ImGuiWrapper::COL_TOOLBAR_BG_DARK   = { 41 / 255.f, 44 / 255.f, 49 / 255.f, 1.f }; // Matches toolbar_background_dark.png. Texture compression keeps this color: it fits in 16 bits
+// These follow the theme, see on_change_color_mode().
+ImVec4 ImGuiWrapper::COL_ORCA                    = { 43 / 255.f, 45 / 255.f, 49 / 255.f, 1.f };
+ImVec4 ImGuiWrapper::COL_ORCA_HOVER              = { 74 / 255.f, 77 / 255.f, 84 / 255.f, 1.f };
+ImVec4 ImGuiWrapper::COL_ON_ORCA                 = { 254 / 255.f, 254 / 255.f, 254 / 255.f, 1.f };
+ImVec4 ImGuiWrapper::COL_HEADER                  = { 221 / 255.f, 219 / 255.f, 211 / 255.f, 1.f };
+ImVec4 ImGuiWrapper::COL_MODIFIED                = { 26 / 255.f, 87 / 255.f, 176 / 255.f, 1.f };
+// Overlays on the canvas are dark in both themes.
+const ImVec4 ImGuiWrapper::COL_ORCA_DARK         = { 236 / 255.f, 231 / 255.f, 218 / 255.f, 1.f };
 const ImVec4 ImGuiWrapper::COL_WARNING           = to_ImVec4(ColorRGB::WARNING());
 
 int ImGuiWrapper::TOOLBAR_WINDOW_FLAGS = ImGuiWindowFlags_AlwaysAutoResize
@@ -230,7 +234,7 @@ bool get_data_from_svg(const std::string &filename, unsigned int max_size_px, Th
 {
     bool compression_enabled = false;
 
-    NSVGimage *image = nsvgParseFromFile(filename.c_str(), "px", 96.0f);
+    NSVGimage *image = BitmapCache::parse_canvas_icon(filename);
     if (image == nullptr) { return false; }
 
     float scale = (float) max_size_px / std::max(image->width, image->height);
@@ -586,6 +590,14 @@ void ImGuiWrapper::new_frame()
         return;
     }
 
+    // Characters the last frame could not draw. One that the font files do not have either is asked for only once.
+    if (m_font_texture != 0 && has_new_missing_glyphs()) {
+        for (const ImWchar c : ImGui::GetIO().Fonts->MissingGlyphs)
+            if (!m_requested_glyphs.contains(c))
+                m_requested_glyphs.push_back(c);
+        destroy_font();
+    }
+
     if (m_font_texture == 0) {
         init_font(true);
     }
@@ -637,6 +649,8 @@ ImDrawData* ImGuiWrapper::end_frame()
 #endif
     ImGui::Render();
     m_new_frame_open = false;
+    if (has_new_missing_glyphs())
+        set_requires_extra_frame(); // new_frame() adds them
     return ImGui::GetDrawData();
 }
 
@@ -876,7 +890,7 @@ bool ImGuiWrapper::bbl_slider_float_style(const std::string &label, float *v, fl
     ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(238 / 255.0f, 238 / 255.0f, 238 / 255.0f, 0.00f));
     ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(238 / 255.0f, 238 / 255.0f, 238 / 255.0f, 0.00f));
     ImGui::PushStyleColor(ImGuiCol_SliderGrab, ImVec4(0.81f, 0.81f, 0.81f, 1.0f));
-    ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, ImVec4(0.00f, 0.59f, 0.53f, 1.00f));
+    ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, COL_ORCA);
 
     bool ret = bbl_slider_float(label, v, v_min,v_max, format, power, clamp,tooltip);
 
@@ -1099,14 +1113,15 @@ bool ImGuiWrapper::bbl_checkbox(const wxString &label, bool &value)
     bool result;
     bool b_value = value;
     if (b_value) {
-        ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.00f, 0.59f, 0.53f, 1.00f));
-        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(0.00f, 0.59f, 0.53f, 1.00f));
-        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(0.00f, 0.59f, 0.53f, 1.00f));
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, COL_ORCA);
+        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, COL_ORCA);
+        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, COL_ORCA);
+        ImGui::PushStyleColor(ImGuiCol_CheckMark, COL_ON_ORCA);
     }
     auto label_utf8 = into_u8(label);
     result          = ImGui::BBLCheckbox(label_utf8.c_str(), &value);
 
-    if (b_value) { ImGui::PopStyleColor(3);}
+    if (b_value) { ImGui::PopStyleColor(4);}
     return result;
 }
 
@@ -1115,9 +1130,9 @@ bool ImGuiWrapper::bbl_radio_button(const char *label, bool active)
     bool result;
     bool b_value = active;
     if (b_value) {
-        ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.00f, 0.59f, 0.53f, 1.00f));
-        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(0.00f, 0.59f, 0.53f, 1.00f));
-        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(0.00f, 0.59f, 0.53f, 1.00f));
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, COL_ORCA);
+        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, COL_ORCA);
+        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, COL_ORCA);
     }
     result = ImGui::BBLRadioButton(label,active);
     if (b_value) { ImGui::PopStyleColor(3); }
@@ -2652,24 +2667,25 @@ static const ImWchar ranges_keyboard_shortcuts[] =
 #endif // __APPLE__
 
 // Names drawn through the atlas come from file names and CAD data, not from the UI language.
-// GetGlyphRangesDefault() already gives every language the CJK ideographs, which is why a
-// Chinese file name renders under an English UI; these are the alphabetic scripts it omits.
+// These are the alphabetic scripts and the symbols every language gets.
 // Codepoints the font lacks are skipped at build time, so only existing glyphs cost anything.
 static const ImWchar ranges_language_independent[] =
 {
+    0x0020, 0x00FF, // Basic Latin and Latin Supplement
     0x0100, 0x024F, // Latin Extended-A and Extended-B
     0x0370, 0x03FF, // Greek and Coptic
     0x0400, 0x04FF, // Cyrillic
     0x1E00, 0x1EFF, // Latin Extended Additional (Vietnamese)
+    0x2000, 0x206F, // General Punctuation
+    0x2103, 0x2103, // Celsius symbol
     0,
 };
-
 
 std::vector<unsigned char> ImGuiWrapper::load_svg(const std::string& bitmap_name, unsigned target_width, unsigned target_height, unsigned *outwidth, unsigned *outheight)
 {
     std::vector<unsigned char> empty_vector;
 
-    NSVGimage* image = BitmapCache::nsvgParseFromFileWithReplace(Slic3r::var(bitmap_name + ".svg").c_str(), "px", 96.0f, { { "\"#808080\"", "\"#FFFFFF\"" } });
+    NSVGimage* image = BitmapCache::parse_canvas_icon(Slic3r::var(bitmap_name + ".svg"), { { "\"#808080\"", "\"#FFFFFF\"" } });
     if (image == nullptr)
         return empty_vector;
 
@@ -2708,6 +2724,16 @@ static bool m_is_dark_mode = false;
 void ImGuiWrapper::on_change_color_mode(bool is_dark)
 {
     m_is_dark_mode = is_dark;
+
+    auto themed = [is_dark](const char* name) {
+        const wxColour color = StateColor::themeColorFor(wxColour(name), is_dark);
+        return ImVec4(color.Red() / 255.f, color.Green() / 255.f, color.Blue() / 255.f, 1.f);
+    };
+    COL_ORCA       = themed("#009688");
+    COL_ORCA_HOVER = themed("#26A69A");
+    COL_ON_ORCA    = themed("#FEFEFE");
+    COL_HEADER     = themed(is_dark ? "#D4D4D4" : "#BFE1DE");
+    COL_MODIFIED   = themed("#F1754E");
 }
 
 void ImGuiWrapper::push_toolbar_style(const float scale)
@@ -2730,7 +2756,7 @@ void ImGuiWrapper::push_toolbar_style(const float scale)
         ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(84 / 255.0f, 84 / 255.0f, 90 / 255.0f, 1.00f));         // 9
         ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(62 / 255.0f, 62 / 255.0f, 69 / 255.0f, 1.00f));          // 10
         ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(238 / 255.0f, 238 / 255.0f, 238 / 255.0f, 0.00f));             // 11
-        ImGui::PushStyleColor(ImGuiCol_TextSelectedBg, ImVec4(43 / 255.0f, 64 / 255.0f, 54 / 255.0f, 1.00f));         // 12
+        ImGui::PushStyleColor(ImGuiCol_TextSelectedBg, ImVec4(43 / 255.0f, 58 / 255.0f, 82 / 255.0f, 1.00f));         // 12
         ImGui::PushStyleColor(ImGuiCol_CheckMark, ImVec4(1.00f, 1.00f, 1.00f, 1.00f));                                // 13
         ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, ImVec4(0.42f, 0.42f, 0.42f, 1.00f));                            // 14
         ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, ImVec4(0.93f, 0.93f, 0.93f, 1.00f));                     // 15
@@ -2777,9 +2803,9 @@ void ImGuiWrapper::push_menu_style(const float scale)
         ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, 4.0f * scale);
         ImGui::PushStyleVar(ImGuiStyleVar_PopupBorderSize, 0.0f);
         ImGui::PushStyleColor(ImGuiCol_PopupBg, ImGuiWrapper::COL_WINDOW_BG_DARK);
-        ImGui::PushStyleColor(ImGuiCol_Header, ImVec4(0.00f, 0.59f, 0.53f, 1.0f));
-        ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImVec4(0.00f, 0.59f, 0.53f, 1.0f));
-        ImGui::PushStyleColor(ImGuiCol_HeaderActive, ImVec4(0.00f, 0.59f, 0.53f, 1.0f));
+        ImGui::PushStyleColor(ImGuiCol_Header, COL_HEADER);
+        ImGui::PushStyleColor(ImGuiCol_HeaderHovered, COL_HEADER);
+        ImGui::PushStyleColor(ImGuiCol_HeaderActive, COL_HEADER);
     }
     else {
         ImGuiWrapper::push_toolbar_style(scale);
@@ -2787,9 +2813,9 @@ void ImGuiWrapper::push_menu_style(const float scale)
         ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, 4.0f * scale);
         ImGui::PushStyleVar(ImGuiStyleVar_PopupBorderSize, 0.0f);
         ImGui::PushStyleColor(ImGuiCol_PopupBg, ImGuiWrapper::COL_WINDOW_BG);
-        ImGui::PushStyleColor(ImGuiCol_Header, ImVec4(0.00f, 0.59f, 0.53f, 1.0f));
-        ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImVec4(0.00f, 0.59f, 0.53f, 1.0f));
-        ImGui::PushStyleColor(ImGuiCol_HeaderActive, ImVec4(0.00f, 0.59f, 0.53f, 1.0f));
+        ImGui::PushStyleColor(ImGuiCol_Header, COL_HEADER);
+        ImGui::PushStyleColor(ImGuiCol_HeaderHovered, COL_HEADER);
+        ImGui::PushStyleColor(ImGuiCol_HeaderActive, COL_HEADER);
     }
 }
 void ImGuiWrapper::pop_menu_style()
@@ -2808,18 +2834,18 @@ void ImGuiWrapper::push_common_window_style(const float scale) {
         ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
         ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 0.88f));                                   // 1
         ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGuiWrapper::COL_WINDOW_BG_DARK);                              // 2
-        ImGui::PushStyleColor(ImGuiCol_TitleBg, ImVec4(54 / 255.0f, 54 / 255.0f, 60 / 255.0f, 1.00f));           // 3
-        ImGui::PushStyleColor(ImGuiCol_TitleBgActive, ImVec4(54 / 255.0f, 54 / 255.0f, 60 / 255.0f, 1.00f));     // 4
+        ImGui::PushStyleColor(ImGuiCol_TitleBg, COL_TOOLBAR_BG_DARK);           // 3
+        ImGui::PushStyleColor(ImGuiCol_TitleBgActive, COL_TOOLBAR_BG_DARK);     // 4
         ImGui::PushStyleColor(ImGuiCol_Separator, ImGuiWrapper::COL_SEPARATOR_DARK);                             // 5
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(1.00f, 1.00f, 1.00f, 1.00f));                              // 6
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.00f, 0.59f, 0.53f, 1.00f));                       // 7
-        ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.00f, 0.59f, 0.53f, 1.00f));                        // 8
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, COL_HEADER);                       // 7
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive, COL_HEADER);                        // 8
         ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(84 / 255.0f, 84 / 255.0f, 90 / 255.0f, 1.00f));    // 9
         ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(62 / 255.0f, 62 / 255.0f, 69 / 255.0f, 1.00f));     // 10
         ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(238 / 255.0f, 238 / 255.0f, 238 / 255.0f, 0.00f));        // 11
         ImGui::PushStyleColor(ImGuiCol_CheckMark, ImVec4(1.00f, 1.00f, 1.00f, 1.00f));                           // 12
-        ImGui::PushStyleColor(ImGuiCol_TextSelectedBg, ImVec4(43 / 255.0f, 64 / 255.0f, 54 / 255.0f, 1.00f));    // 13
-        ImGui::PushStyleColor(ImGuiCol_PlotHistogram, ImVec4(0.00f, 0.59f, 0.53f, 1.00f));                       // 14
+        ImGui::PushStyleColor(ImGuiCol_TextSelectedBg, ImVec4(43 / 255.0f, 58 / 255.0f, 82 / 255.0f, 1.00f));    // 13
+        ImGui::PushStyleColor(ImGuiCol_PlotHistogram, COL_ORCA);                       // 14
     }
     else {
         ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f * scale);
@@ -2833,14 +2859,14 @@ void ImGuiWrapper::push_common_window_style(const float scale) {
         ImGui::PushStyleColor(ImGuiCol_TitleBgActive, ImVec4(245 / 255.0f, 245 / 255.0f, 245 / 255.0f, 1.00f));  // 4
         ImGui::PushStyleColor(ImGuiCol_Separator, ImGuiWrapper::COL_SEPARATOR);                                  // 5
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(1.00f, 1.00f, 1.00f, 1.00f));                              // 6
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.00f, 0.59f, 0.53f, 1.00f));                       // 7
-        ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.00f, 0.59f, 0.53f, 1.00f));                        // 8
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, COL_HEADER);                       // 7
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive, COL_HEADER);                        // 8
         ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(238 / 255.0f, 238 / 255.0f, 238 / 255.0f, 1.00f)); // 9
         ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(238 / 255.0f, 238 / 255.0f, 238 / 255.0f, 1.00f));  // 10
         ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(238 / 255.0f, 238 / 255.0f, 238 / 255.0f, 0.00f));        // 11
         ImGui::PushStyleColor(ImGuiCol_CheckMark, ImVec4(1.00f, 1.00f, 1.00f, 1.00f));                           // 12
         ImGui::PushStyleColor(ImGuiCol_TextSelectedBg, ImGuiWrapper::COL_GREEN_LIGHT);                           // 13
-        ImGui::PushStyleColor(ImGuiCol_PlotHistogram, ImVec4(0.00f, 0.59f, 0.53f, 1.00f));                       // 14
+        ImGui::PushStyleColor(ImGuiCol_PlotHistogram, COL_ORCA);                       // 14
     }
 }
 
@@ -2850,22 +2876,12 @@ void ImGuiWrapper::pop_common_window_style() {
 }
 
 void ImGuiWrapper::push_confirm_button_style() {
-    if (m_is_dark_mode) {
-        ImGui::PushStyleColor(ImGuiCol_Button,        to_ImVec4(decode_color_to_float_array("#00675b")));
-        ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.f / 255.f, 150.f / 255.f, 136.f / 255.f, 1.f));
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, to_ImVec4(decode_color_to_float_array("#008172")));
-        ImGui::PushStyleColor(ImGuiCol_ButtonActive,  to_ImVec4(decode_color_to_float_array("#00675b")));
-        ImGui::PushStyleColor(ImGuiCol_CheckMark, ImVec4(1.f, 1.f, 1.f, 0.88f));
-        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.f, 1.f, 1.f, 0.88f));
-    }
-    else {
-        ImGui::PushStyleColor(ImGuiCol_Button,        to_ImVec4(decode_color_to_float_array("#009688")));
-        ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.f / 255.f, 150.f / 255.f, 136.f / 255.f, 1.f));
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, to_ImVec4(decode_color_to_float_array("#26A69A")));
-        ImGui::PushStyleColor(ImGuiCol_ButtonActive,  to_ImVec4(decode_color_to_float_array("#009688")));
-        ImGui::PushStyleColor(ImGuiCol_CheckMark, ImVec4(1.f, 1.f, 1.f, 1.f));
-        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.f, 1.f, 1.f, 1.f));
-    }
+    ImGui::PushStyleColor(ImGuiCol_Button,        COL_ORCA);
+    ImGui::PushStyleColor(ImGuiCol_Border,        COL_ORCA);
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, COL_ORCA_HOVER);
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive,  COL_ORCA);
+    ImGui::PushStyleColor(ImGuiCol_CheckMark,     COL_ON_ORCA);
+    ImGui::PushStyleColor(ImGuiCol_Text,          COL_ON_ORCA);
 }
 
 void ImGuiWrapper::pop_confirm_button_style() {
@@ -2918,20 +2934,20 @@ void ImGuiWrapper::push_combo_style(const float scale)
         ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 1.0f * scale);
         ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f * scale);
         ImGui::PushStyleColor(ImGuiCol_PopupBg, ImGuiWrapper::COL_WINDOW_BG_DARK);
-        ImGui::PushStyleColor(ImGuiCol_BorderActive, ImVec4(0.f, 150.f / 255.f, 136.f / 255.f, 0.6f));  // ORCA hovered item border color
+        ImGui::PushStyleColor(ImGuiCol_BorderActive, COL_ORCA);  // ORCA hovered item border color
         ImGui::PushStyleColor(ImGuiCol_HeaderHovered, {0.f, 0.f, 0.f, 0.f});                            // ORCA hovered item background color
-        ImGui::PushStyleColor(ImGuiCol_HeaderActive, COL_ORCA);
-        ImGui::PushStyleColor(ImGuiCol_Header, ImVec4(0.f, 150.f / 255.f, 136.f / 255.f, 0.25f));       // ORCA active item background color
+        ImGui::PushStyleColor(ImGuiCol_HeaderActive, COL_HEADER);
+        ImGui::PushStyleColor(ImGuiCol_Header, COL_HEADER);       // ORCA active item background color
         ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, ImGuiWrapper::COL_WINDOW_BG_DARK);
         ImGui::PushStyleColor(ImGuiCol_Button, {1.00f, 1.00f, 1.00f, 0.0f});
     } else {
         ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 1.0f * scale);
         ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f * scale);
         ImGui::PushStyleColor(ImGuiCol_PopupBg, ImGuiWrapper::COL_WINDOW_BG);
-        ImGui::PushStyleColor(ImGuiCol_BorderActive, ImVec4(0.f, 150.f / 255.f, 136.f / 255.f, 0.6f));  // ORCA hovered item border color
+        ImGui::PushStyleColor(ImGuiCol_BorderActive, COL_ORCA);  // ORCA hovered item border color
         ImGui::PushStyleColor(ImGuiCol_HeaderHovered, {0.f, 0.f, 0.f, 0.f});                            // ORCA hovered item background color
-        ImGui::PushStyleColor(ImGuiCol_HeaderActive, COL_ORCA);
-        ImGui::PushStyleColor(ImGuiCol_Header, ImVec4(0.f, 150.f / 255.f, 136.f / 255.f, 0.25f));       // ORCA active item background color
+        ImGui::PushStyleColor(ImGuiCol_HeaderActive, COL_HEADER);
+        ImGui::PushStyleColor(ImGuiCol_Header, COL_HEADER);       // ORCA active item background color
         ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, ImGuiWrapper::COL_WINDOW_BG);
         ImGui::PushStyleColor(ImGuiCol_Button, {1.00f, 1.00f, 1.00f, 0.0f});
     }
@@ -2947,10 +2963,10 @@ void ImGuiWrapper::push_radio_style(const float scale)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(1.5f, 1.5f) * scale); // ORCA ensure icon size stays consistent
     if (m_is_dark_mode) {
-        ImGui::PushStyleColor(ImGuiCol_CheckMark, to_ImVec4(decode_color_to_float_array("#009688"))); // ORCA use orca color for radio buttons
+        ImGui::PushStyleColor(ImGuiCol_CheckMark, COL_ORCA); // ORCA use orca color for radio buttons
         ImGui::PushStyleColor(ImGuiCol_Border   , to_ImVec4(decode_color_to_float_array("#949494"))); // ORCA match border color
     } else {
-        ImGui::PushStyleColor(ImGuiCol_CheckMark, to_ImVec4(decode_color_to_float_array("#009688"))); // ORCA use orca color for radio buttons
+        ImGui::PushStyleColor(ImGuiCol_CheckMark, COL_ORCA); // ORCA use orca color for radio buttons
         ImGui::PushStyleColor(ImGuiCol_Border   , to_ImVec4(decode_color_to_float_array("#7C8282"))); // ORCA match border color
     }
 }
@@ -2961,6 +2977,24 @@ void ImGuiWrapper::pop_radio_style()
     ImGui::PopStyleVar(1);
 }
 
+ImVector<ImWchar> ImGuiWrapper::font_glyph_ranges(const ImWchar* language_ranges, bool cjk, const ImVector<ImWchar>& requested)
+{
+    ImFontAtlas::GlyphRangesBuilder builder;
+    builder.AddRanges(language_ranges);
+    if (cjk)
+        builder.AddRanges(ImFontAtlas().GetGlyphRangesDefault());
+    builder.AddRanges(ranges_language_independent);
+#ifdef __APPLE__
+    builder.AddRanges(ranges_keyboard_shortcuts);
+#endif
+    for (const ImWchar c : requested)
+        builder.AddChar(c);
+
+    ImVector<ImWchar> ranges;
+    builder.BuildRanges(&ranges); // Build the final result (ordered ranges with all the unique characters submitted)
+    return ranges;
+}
+
 void ImGuiWrapper::init_font(bool compress)
 {
     destroy_font();
@@ -2968,19 +3002,8 @@ void ImGuiWrapper::init_font(bool compress)
     ImGuiIO& io = ImGui::GetIO();
     io.Fonts->Clear();
 
-    // Create ranges of characters from m_glyph_ranges, possibly adding some OS specific special characters.
-    ImVector<ImWchar> ranges;
-    ImVector<ImWchar> basic_ranges;
-    ImFontAtlas::GlyphRangesBuilder builder;
-    builder.AddRanges(m_glyph_ranges);
-    builder.AddRanges(ImGui::GetIO().Fonts->GetGlyphRangesDefault());
-    builder.AddRanges(ranges_language_independent);
-#ifdef __APPLE__
-    if (m_font_cjk)
-        // Apple keyboard shortcuts are only contained in the CJK fonts.
-        builder.AddRanges(ranges_keyboard_shortcuts);
-#endif
-    builder.BuildRanges(&ranges); // Build the final result (ordered ranges with all the unique characters submitted)
+    m_font_ranges = font_glyph_ranges(m_glyph_ranges, m_font_cjk, m_requested_glyphs);
+    const ImVector<ImWchar>& ranges = m_font_ranges;
 
     io.Fonts->Flags |= ImFontAtlasFlags_NoPowerOfTwoHeight;
     // TexDesiredWidth will be increased adaptively below if the built height
@@ -3038,17 +3061,19 @@ void ImGuiWrapper::init_font(bool compress)
 
     // Only the glyphs of a duration, because a full range at this size would make the atlas far larger.
     ImFontAtlas::GlyphRangesBuilder large_builder;
-    large_builder.AddRanges(ImGui::GetIO().Fonts->GetGlyphRangesDefault());
+    large_builder.AddRanges(ImGui::GetIO().Fonts->GetGlyphRangesEnglish());
+    for (const ImWchar c : m_requested_glyphs)
+        large_builder.AddChar(c);
     for (const double seconds : {60., 3600., 86400.})
         large_builder.AddText(duration_text(seconds).c_str());
-    ImVector<ImWchar> large_ranges;
-    large_builder.BuildRanges(&large_ranges);
+    m_large_font_ranges.clear();
+    large_builder.BuildRanges(&m_large_font_ranges);
     const float large_font_size = std::round(1.8f * m_font_size);
-    large_bold_font = io.Fonts->AddFontFromFileTTF((Slic3r::resources_dir() + "/fonts/" + font_name_bold).c_str(), large_font_size, &cfg, large_ranges.Data);
+    large_bold_font = io.Fonts->AddFontFromFileTTF((Slic3r::resources_dir() + "/fonts/" + font_name_bold).c_str(), large_font_size, &cfg, m_large_font_ranges.Data);
     if (large_bold_font != nullptr && needs_glyph_fallback) {
         ImFontConfig fallback_cfg = cfg;
         fallback_cfg.MergeMode = true;
-        io.Fonts->AddFontFromFileTTF((Slic3r::resources_dir() + "/fonts/HarmonyOS_Sans_SC_Bold.ttf").c_str(), large_font_size, &fallback_cfg, large_ranges.Data);
+        io.Fonts->AddFontFromFileTTF((Slic3r::resources_dir() + "/fonts/HarmonyOS_Sans_SC_Bold.ttf").c_str(), large_font_size, &fallback_cfg, m_large_font_ranges.Data);
     }
 
     if (m_glyph_ranges == ImGui::GetIO().Fonts->GetGlyphRangesThai()) {
@@ -3066,16 +3091,6 @@ void ImGuiWrapper::init_font(bool compress)
         bold_font->Scale    = 1.5f;
         if (large_bold_font != nullptr)
             large_bold_font->Scale = 1.5f;
-    }
-#endif
-
-#ifdef __APPLE__
-    ImFontConfig config;
-    config.MergeMode = true;
-    if (! m_font_cjk) {
-        // Apple keyboard shortcuts are only contained in the CJK fonts.
-        [[maybe_unused]]ImFont *font_cjk = io.Fonts->AddFontFromFileTTF((Slic3r::resources_dir() + "/fonts/HarmonyOS_Sans_SC_Regular.ttf").c_str(), m_font_size, &config, ranges_keyboard_shortcuts);
-        assert(font_cjk != nullptr);
     }
 #endif
 
@@ -3172,6 +3187,15 @@ void ImGuiWrapper::init_font(bool compress)
 
     // Store our identifier
     io.Fonts->TexID = (ImTextureID)(intptr_t)m_font_texture;
+
+    // The texture is on its way to the GPU: free the pixels and the font files. The font configurations stay, because
+    // contain_all_glyphs() reads their ranges.
+    io.Fonts->ClearTexData();
+    for (ImFontConfig& font_config : io.Fonts->ConfigData) {
+        if (font_config.FontDataOwnedByAtlas)
+            IM_FREE(font_config.FontData);
+        font_config.FontData = nullptr;
+    }
 
     // Restore state
     glsafe(::glBindTexture(GL_TEXTURE_2D, last_texture));
@@ -3313,12 +3337,12 @@ void ImGuiWrapper::init_style()
 
     // ComboBox items
     set_color(ImGuiCol_Header, COL_ORANGE_DARK);
-    set_color(ImGuiCol_HeaderHovered,	to_ImVec4(to_rgba(ColorRGB::ORCA(), 0.50f))); // ORCA Use orca color for headers
-    set_color(ImGuiCol_HeaderActive,	to_ImVec4(to_rgba(ColorRGB::ORCA(), 0.75f)));  // ORCA Use orca color for headers
+    set_color(ImGuiCol_HeaderHovered,	ImVec4(0.50f, 0.50f, 0.50f, 0.35f));
+    set_color(ImGuiCol_HeaderActive,	ImVec4(0.50f, 0.50f, 0.50f, 0.50f));
 
     // Slider
-    set_color(ImGuiCol_SliderGrab,			to_ImVec4(to_rgba(ColorRGB::ORCA(), 0.50f))); // ORCA Use orca color for slider thumbs 
-    set_color(ImGuiCol_SliderGrabActive,	to_ImVec4(to_rgba(ColorRGB::ORCA(), 0.75f))); // ORCA Use orca color for slider thumbs 
+    set_color(ImGuiCol_SliderGrab,			ImVec4(0.55f, 0.55f, 0.55f, 1.00f));
+    set_color(ImGuiCol_SliderGrabActive,	ImVec4(0.70f, 0.70f, 0.70f, 1.00f));
 
     // Separator
     set_color(ImGuiCol_Separator, COL_BLUE_LIGHT);
@@ -3535,6 +3559,12 @@ bool ImGuiWrapper::display_initialized() const
     return io.DisplaySize.x >= 0.0f && io.DisplaySize.y >= 0.0f;
 }
 
+bool ImGuiWrapper::has_new_missing_glyphs() const
+{
+    const ImVector<ImWchar>& missing = ImGui::GetIO().Fonts->MissingGlyphs;
+    return std::any_of(missing.begin(), missing.end(), [this](ImWchar c) { return !m_requested_glyphs.contains(c); });
+}
+
 void ImGuiWrapper::destroy_font()
 {
     if (m_font_texture != 0) {
@@ -3681,7 +3711,7 @@ void ImGuiWrapper::sub_title(const std::string &label)
 
 bool IMTexture::load_from_svg_file(const std::string& filename, unsigned width, unsigned height, ImTextureID& texture_id)
 {
-    NSVGimage* image = nsvgParseFromFile(filename.c_str(), "px", 96.0f);
+    NSVGimage* image = BitmapCache::parse_canvas_icon(filename);
     if (image == nullptr) {
         return false;
     }

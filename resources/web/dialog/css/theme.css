@@ -24,6 +24,7 @@
   --row-selected-outline: var(--orca-accent);
   --main-color: var(--orca-accent);
   --main-color-hover: var(--orca-accent);
+  --button-fg-light: var(--orca-accent-fg);
   --plugin-link-text: var(--orca-accent);
 
   /* --- web-only semantics: LIGHT --- */

@@ -15,6 +15,7 @@
 #include "libslic3r/MultiNozzleUtils.hpp"
 #include "libslic3r/GCode/ExclusionVolumePathCheck.hpp"
 #include "libslic3r/GCode/MachineFrameTransform.hpp"
+#include "libvgcode/include/PackedVector.hpp"
 
 #include <cstddef>
 #include <cassert>
@@ -269,6 +270,48 @@ inline constexpr float DEFAULT_FILAMENT_DENSITY = 1.245f;
             float actual_volumetric_rate() const { return actual_feedrate * mm3_per_mm; }
         };
 
+        // How PackedMoves stores a MoveVertex, see libvgcode::PackedVector.
+        struct MoveVertexFields
+        {
+            struct Own
+            {
+                unsigned int gcode_id : 31;
+                unsigned int internal_only : 1;
+                Vec3f position;
+                float delta_extruder;
+                float actual_feedrate;
+                float width;
+                float mm3_per_mm;
+                float travel_dist;
+                std::array<float, static_cast<size_t>(PrintEstimatedStatistics::ETimeMode::Count)> time;
+            };
+            struct Shared
+            {
+                EMoveType type;
+                ExtrusionRole extrusion_role;
+                unsigned char extruder_id;
+                unsigned char cp_color_id;
+                float feedrate;
+                float height;
+                float fan_speed;
+                float temperature;
+                float pressure_advance;
+                float acceleration;
+                float jerk;
+                float layer_duration;
+                unsigned int layer_id;
+                int object_label_id;
+                float print_z;
+
+                bool operator==(const Shared &other) const;
+            };
+
+            static Own own(const MoveVertex &move);
+            static Shared shared(const MoveVertex &move);
+            static MoveVertex record(const Own &own, const Shared &shared);
+        };
+        using PackedMoves = libvgcode::PackedVector<MoveVertex, MoveVertexFields>;
+
         struct SliceWarning {
             int         level;                  // 0: normal tips, 1: warning; 2: error
             std::string msg;                    // enum string
@@ -330,7 +373,10 @@ inline constexpr float DEFAULT_FILAMENT_DENSITY = 1.245f;
 
         std::string filename;
         unsigned int id;
+        // The moves while the G-code is processed. pack_moves() moves them to packed_moves, which take about half the memory:
+        // the result is kept for each plate. Read them with visit_moves() or all_moves().
         std::vector<MoveVertex> moves;
+        PackedMoves packed_moves;
         ObjectMass plate_mass;
         // One per object instance, and one per connected body of the instances of several, when the sliced objects were at hand.
         std::vector<ObjectMass> object_masses;
@@ -425,6 +471,18 @@ inline constexpr float DEFAULT_FILAMENT_DENSITY = 1.245f;
         BedType bed_type = BedType::btCount;
         void reset();
 
+        // Locks result_mutex.
+        void pack_moves();
+        size_t moves_count() const { return packed_moves.empty() ? moves.size() : packed_moves.size(); }
+        bool has_moves() const { return moves_count() != 0; }
+        // Calls fn on the list of moves, either of the two.
+        template<class Fn> auto visit_moves(Fn fn) const { return packed_moves.empty() ? fn(moves) : fn(packed_moves); }
+        // Calls fn on each move until it returns false. Returns whether it never did.
+        template<class Fn> bool all_moves(Fn fn) const
+        {
+            return visit_moves([&fn](const auto &list) { return std::all_of(list.begin(), list.end(), fn); });
+        }
+
         //BBS: add mutex for protection of gcode result
         mutable std::mutex result_mutex;
         GCodeProcessorResult& operator=(const GCodeProcessorResult &other) { assign(other); return *this; }
@@ -436,6 +494,7 @@ inline constexpr float DEFAULT_FILAMENT_DENSITY = 1.245f;
             filename = std::forward<Other>(other).filename;
             id = std::forward<Other>(other).id;
             moves = std::forward<Other>(other).moves;
+            packed_moves = std::forward<Other>(other).packed_moves;
             plate_mass = std::forward<Other>(other).plate_mass;
             object_masses = std::forward<Other>(other).object_masses;
             body_masses = std::forward<Other>(other).body_masses;

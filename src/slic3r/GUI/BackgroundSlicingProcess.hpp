@@ -201,7 +201,7 @@ public:
     // and it does not account for the OctoPrint scheduling.
     //BBS: improve the finished logic, also judge the m_gcode_result
     //bool    finished() const { return m_print->finished(); }
-    bool    finished() const { return m_print->finished() && !m_gcode_result->moves.empty(); }
+    bool    finished() const { return m_print->finished() && m_gcode_result->has_moves(); }
     bool    is_internal_cancelled() { return m_internal_cancelled; }
 
     //BBS: add Plater to friend class

@@ -44,14 +44,14 @@
 
 .RegionSelected
 {
-	background-color:#009688;
-	color: #fff;
+	background-color:var(--main-color);
+	color: var(--button-fg-light);
 }
 
 .RegionSelected:hover
 {
-	background-color:#009688;
-	color: #fff;	
+	background-color:var(--main-color);
+	color: var(--button-fg-light);	
 }
 
 

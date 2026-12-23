@@ -185,7 +185,7 @@ float TimePanel::render(ImGuiWrapper& imgui, Plater& plater, const Data& data, f
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(8.f * scale, 4.f * scale));
     ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(1.f, 0.f, 0.f, 0.f));
     ImGui::SetNextWindowPos({right, top}, ImGuiCond_Always, {1.f, 0.f});
-    ImGui::SetNextWindowBgAlpha(0.8f);
+    ImGui::SetNextWindowBgAlpha(ImGuiWrapper::OVERLAY_ALPHA);
     ImGui::SetNextWindowSizeConstraints({width, 0.f}, {width, FLT_MAX});
     imgui.begin(std::string("PrintTime"), ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
                                               ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar);
