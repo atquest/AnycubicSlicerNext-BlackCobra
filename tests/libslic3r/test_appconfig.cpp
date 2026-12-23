@@ -306,3 +306,13 @@ TEST_CASE("A backup without the checksum line is not restored", "[AppConfig][Reg
     CHECK(config.get("k").empty());
 }
 #endif
+
+TEST_CASE("The version check has no address of its own", "[AppConfig]")
+{
+    AppConfig config;
+    // OrcaSlicer's releases would replace this fork.
+    CHECK(config.version_check_url().empty());
+
+    config.set("version_check_url", "https://example.com/latest");
+    CHECK(config.version_check_url() == "https://example.com/latest");
+}

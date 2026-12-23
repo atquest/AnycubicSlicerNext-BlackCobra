@@ -367,7 +367,7 @@ public:
 	void 				set_legacy_datadir(bool value) { m_legacy_datadir = value; }
 
 	// Get the Slic3r version check url.
-	// This returns a hardcoded string unless it is overriden by "version_check_url" in the ini file.
+	// Empty, which means no check, unless "version_check_url" is set in the ini file.
 	std::string 		version_check_url() const;
 
 	// Get the Orca profile update url.

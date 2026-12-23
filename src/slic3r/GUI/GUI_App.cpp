@@ -6607,6 +6607,11 @@ void GUI_App::check_new_version_sf(bool show_tips, int by_user)
     AppConfig* app_config = wxGetApp().app_config;
     bool       check_stable_only = app_config->get_bool("check_stable_update_only");
     auto version_check_url = app_config->version_check_url();
+    if (version_check_url.empty()) {
+        if (by_user != 0)
+            show_info(mainframe, _L("This version of the slicer does not check for updates."), _L("Check for Updates"));
+        return;
+    }
 
     UpdaterQuery query{
         detect_updater_iid(app_config),
