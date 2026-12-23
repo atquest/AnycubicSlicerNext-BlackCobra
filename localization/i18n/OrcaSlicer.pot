@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 13:47+0000\n"
+"POT-Creation-Date: 2026-12-23 15:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3514,6 +3514,26 @@ msgid "Delete Custom G-code"
 msgstr ""
 
 msgid "Delete Filament Change"
+msgstr ""
+
+#. TRN %1% is the number of a layer, %2% its height in mm.
+#, possible-boost-format
+msgid "Layer %1%, %2% mm"
+msgstr ""
+
+#. TRN How long the printer takes for one layer. %1% is a duration.
+#, possible-boost-format
+msgid "This layer: %1%"
+msgstr ""
+
+#. TRN How long the printer has been printing when a layer is done. %1% is a duration.
+#, possible-boost-format
+msgid "Printed so far: %1%"
+msgstr ""
+
+#. TRN When a layer is done. %1% is a time of day, %2% the time left after it, for example "27 min left".
+#, possible-boost-format
+msgid "Ready at %1%, %2%"
 msgstr ""
 
 msgid "No printer"
@@ -8559,6 +8579,21 @@ msgstr ""
 #. TRN When a print will be finished. %1% is a short date such as "Fri 25 Dec", %2% a time of day.
 #, possible-boost-format
 msgid "done on %1% at %2%"
+msgstr ""
+
+#. TRN Shown instead of the time left, at the last layers of a print.
+msgctxt "Time left"
+msgid "done"
+msgstr ""
+
+#. TRN Time until the print is finished, in days and hours, for example "1 d 4 h left".
+#, possible-boost-format
+msgid "%1% d %2% h left"
+msgstr ""
+
+#. TRN Time until the print is finished. %1% is a duration, for example "2 h 05 min".
+#, possible-boost-format
+msgid "%1% left"
 msgstr ""
 
 msgid "About the same time as the previous slice"

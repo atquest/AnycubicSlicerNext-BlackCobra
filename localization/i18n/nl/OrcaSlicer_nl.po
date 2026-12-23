@@ -4123,6 +4123,30 @@ msgstr "Aangepaste G-code verwijderen"
 msgid "Delete Filament Change"
 msgstr "Filamentwissel verwijderen"
 
+# AI Translated
+#. TRN %1% is the number of a layer, %2% its height in mm.
+#, boost-format
+msgid "Layer %1%, %2% mm"
+msgstr "Laag %1%, %2% mm"
+
+# AI Translated
+#. TRN How long the printer takes for one layer. %1% is a duration.
+#, boost-format
+msgid "This layer: %1%"
+msgstr "Deze laag: %1%"
+
+# AI Translated
+#. TRN How long the printer has been printing when a layer is done. %1% is a duration.
+#, boost-format
+msgid "Printed so far: %1%"
+msgstr "Tot hier geprint: %1%"
+
+# AI Translated
+#. TRN When a layer is done. %1% is a time of day, %2% the time left after it, for example "27 min left".
+#, boost-format
+msgid "Ready at %1%, %2%"
+msgstr "Klaar om %1%, %2%"
+
 msgid "No printer"
 msgstr "Geen printer"
 
@@ -10125,6 +10149,24 @@ msgstr "morgen klaar om %1%"
 #, boost-format
 msgid "done on %1% at %2%"
 msgstr "klaar op %1% om %2%"
+
+# AI Translated
+#. TRN Shown instead of the time left, at the last layers of a print.
+msgctxt "Time left"
+msgid "done"
+msgstr "klaar"
+
+# AI Translated
+#. TRN Time until the print is finished, in days and hours, for example "1 d 4 h left".
+#, boost-format
+msgid "%1% d %2% h left"
+msgstr "nog %1% d %2% u"
+
+# AI Translated
+#. TRN Time until the print is finished. %1% is a duration, for example "2 h 05 min".
+#, boost-format
+msgid "%1% left"
+msgstr "nog %1%"
 
 # AI Translated
 msgid "About the same time as the previous slice"
