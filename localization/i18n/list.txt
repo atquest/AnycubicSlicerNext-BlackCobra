@@ -166,9 +166,11 @@ src/slic3r/GUI/NotificationManager.cpp
 src/slic3r/GUI/ObjectDataViewModel.cpp
 src/slic3r/GUI/OpenGLManager.cpp
 src/slic3r/GUI/OptionsGroup.cpp
+src/slic3r/GUI/OG_CustomCtrl.cpp
 src/slic3r/GUI/OptionStateRegistry.cpp
 src/slic3r/GUI/PrintOptionsDialog.cpp
 src/slic3r/GUI/PrintTimeText.cpp
+src/slic3r/GUI/QuickSettingsPanel.cpp
 src/slic3r/GUI/SafetyOptionsDialog.cpp
 src/slic3r/GUI/ParamsPanel.cpp
 src/slic3r/GUI/IMEXModesCtrl.cpp

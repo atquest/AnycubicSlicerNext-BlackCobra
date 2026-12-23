@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 15:46+0000\n"
+"POT-Creation-Date: 2026-12-23 17:49+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2296,6 +2296,12 @@ msgid "Fetching plugins…"
 msgstr ""
 
 msgid "Loading user presets…"
+msgstr ""
+
+msgid "This version of the slicer does not check for updates."
+msgstr ""
+
+msgid "Check for Updates"
 msgstr ""
 
 msgid "Retrieving printer information, please try again later."
@@ -6779,9 +6785,6 @@ msgstr ""
 msgid "Show Tip of the Day"
 msgstr ""
 
-msgid "Check for Updates"
-msgstr ""
-
 #, possible-c-format, possible-boost-format
 msgid "&About %s"
 msgstr ""
@@ -8372,6 +8375,13 @@ msgid ""
 "Enable or install some to use."
 msgstr ""
 
+#. TRN "Quick" is the name of the view with the most used settings.
+msgid "Remove from Quick"
+msgstr ""
+
+msgid "Pin to Quick"
+msgstr ""
+
 msgid "Hidden by the current configuration."
 msgstr ""
 
@@ -8621,6 +8631,74 @@ msgid_plural "Changed: %1% and %2% more"
 msgstr[0] ""
 msgstr[1] ""
 
+#. TRN Print goal: fast, with thick layers.
+msgctxt "Print goal"
+msgid "Draft"
+msgstr ""
+
+#. TRN Print goal: the usual quality.
+msgctxt "Print goal"
+msgid "Standard"
+msgstr ""
+
+#. TRN Print goal: more walls and infill.
+msgctxt "Print goal"
+msgid "Strong"
+msgstr ""
+
+#. TRN Print goal: thin layers, much detail.
+msgctxt "Print goal"
+msgid "Fine"
+msgstr ""
+
+#. TRN %1% is a layer height, %2% a number of walls, %3% an infill percentage, as in "0.20 mm, walls: 2, infill: 15%".
+#, possible-boost-format
+msgid "%1% mm, walls: %2%, infill: %3%%%"
+msgstr ""
+
+msgid "Walls"
+msgstr ""
+
+msgid "Infill pattern"
+msgstr ""
+
+msgid "Support type"
+msgstr ""
+
+#, possible-boost-format
+msgid "This printer has no profile with a layer height of %1% mm."
+msgstr ""
+
+#. TRN "All" is the name of the full list of settings.
+msgid "Edit in All"
+msgstr ""
+
+msgid "Pinned"
+msgstr ""
+
+#. TRN "All" and "Quick" are the names of the two views of the settings.
+msgid "Click the pin in front of a setting in All to have it here in Quick."
+msgstr ""
+
+msgid "There are no print goals for this nozzle size."
+msgstr ""
+
+msgid "Own values"
+msgstr ""
+
+#. TRN %1% is the earlier value of a setting, as in "was 0.24 mm".
+#, possible-boost-format
+msgid "was %1%"
+msgstr ""
+
+#, possible-boost-format
+msgid "%1% at the last slice. Click to set it back."
+msgstr ""
+
+#, possible-boost-format
+msgid "%1% in the profile. Click to set it back."
+msgstr ""
+
 msgid "Unavailable while heating maintenance function is on."
 msgstr ""
 
@@ -8649,6 +8727,15 @@ msgid "Material settings"
 msgstr ""
 
 msgid "The process flow ratio cannot be edited in this panel."
+msgstr ""
+
+#. TRN The two views of the process settings: the ones used most, and the full list.
+msgctxt "Settings view"
+msgid "Quick"
+msgstr ""
+
+msgctxt "Settings view"
+msgid "All"
 msgstr ""
 
 msgid "Each mode names the tool heads that take part and the role each one plays. Click a tool button to cycle its role — hover a color below for what each role does."
@@ -11899,9 +11986,6 @@ msgid "Walls and surfaces"
 msgstr ""
 
 msgid "Bridging"
-msgstr ""
-
-msgid "Walls"
 msgstr ""
 
 msgid "Top/bottom shells"

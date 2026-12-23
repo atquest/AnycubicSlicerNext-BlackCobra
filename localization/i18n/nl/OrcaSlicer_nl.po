@@ -2702,6 +2702,10 @@ msgid "Loading user presets…"
 msgstr "Gebruikersvoorinstellingen laden…"
 
 # AI Translated
+msgid "This version of the slicer does not check for updates."
+msgstr "Deze versie van de slicer controleert niet op updates."
+
+# AI Translated
 msgid "Retrieving printer information, please try again later."
 msgstr "Printerinformatie wordt opgehaald; probeer het later opnieuw."
 
@@ -9894,6 +9898,15 @@ msgstr ""
 "Schakel er een in of installeer er een om te gebruiken."
 
 # AI Translated
+#. TRN "Quick" is the name of the view with the most used settings.
+msgid "Remove from Quick"
+msgstr "Uit Snel halen"
+
+# AI Translated
+msgid "Pin to Quick"
+msgstr "Vastzetten in Snel"
+
+# AI Translated
 msgid "Hidden by the current configuration."
 msgstr "Verborgen door de huidige configuratie."
 
@@ -10199,6 +10212,36 @@ msgstr[0] "Gewijzigd: %1% en nog %2%"
 msgstr[1] "Gewijzigd: %1% en nog %2%"
 
 # AI Translated
+#. TRN Print goal: fast, with thick layers.
+msgctxt "Print goal"
+msgid "Draft"
+msgstr "Concept"
+
+# AI Translated
+#. TRN Print goal: the usual quality.
+msgctxt "Print goal"
+msgid "Standard"
+msgstr "Standaard"
+
+# AI Translated
+#. TRN Print goal: more walls and infill.
+msgctxt "Print goal"
+msgid "Strong"
+msgstr "Sterk"
+
+# AI Translated
+#. TRN Print goal: thin layers, much detail.
+msgctxt "Print goal"
+msgid "Fine"
+msgstr "Fijn"
+
+# AI Translated
+#. TRN %1% is a layer height, %2% a number of walls, %3% an infill percentage, as in "0.20 mm, walls: 2, infill: 15%".
+#, possible-boost-format
+msgid "%1% mm, walls: %2%, infill: %3%%%"
+msgstr "%1% mm, wanden: %2%, vulling: %3%%%"
+
+# AI Translated
 msgid "Unavailable while heating maintenance function is on."
 msgstr "Niet beschikbaar wanneer de functie voor verwarmingsonderhoud aan staat."
 
@@ -10232,6 +10275,17 @@ msgstr "Materiaalinstellingen"
 # AI Translated
 msgid "The process flow ratio cannot be edited in this panel."
 msgstr "De flow verhouding van het proces kan niet in dit paneel worden gewijzigd."
+
+# AI Translated
+#. TRN The two views of the process settings: the ones used most, and the full list.
+msgctxt "Settings view"
+msgid "Quick"
+msgstr "Snel"
+
+# AI Translated
+msgctxt "Settings view"
+msgid "All"
+msgstr "Alles"
 
 # AI Translated
 # Needs human review: Unsettled glossary term (⚠) "Tool (printer)": this entry uses "gereedschap"; align it once the term is settled.
@@ -14244,6 +14298,57 @@ msgstr "Overbruggen"
 
 msgid "Walls"
 msgstr "Wanden"
+
+# AI Translated
+msgid "Infill pattern"
+msgstr "Vulpatroon"
+
+# AI Translated
+msgid "Support type"
+msgstr "Type ondersteuning"
+
+# AI Translated
+#, possible-boost-format
+msgid "This printer has no profile with a layer height of %1% mm."
+msgstr "Deze printer heeft geen profiel met een laaghoogte van %1% mm."
+
+# AI Translated
+#. TRN "All" is the name of the full list of settings.
+msgid "Edit in All"
+msgstr "Wijzigen bij Alles"
+
+# AI Translated
+msgid "Pinned"
+msgstr "Vastgezet"
+
+# AI Translated
+#. TRN "All" and "Quick" are the names of the two views of the settings.
+msgid "Click the pin in front of a setting in All to have it here in Quick."
+msgstr "Klik bij Alles op de speld voor een instelling om die hier in Snel te zetten."
+
+# AI Translated
+msgid "There are no print goals for this nozzle size."
+msgstr "Voor deze nozzlemaat zijn er geen printdoelen."
+
+# AI Translated
+msgid "Own values"
+msgstr "Eigen waarden"
+
+# AI Translated
+#. TRN %1% is the earlier value of a setting, as in "was 0.24 mm".
+#, possible-boost-format
+msgid "was %1%"
+msgstr "was %1%"
+
+# AI Translated
+#, possible-boost-format
+msgid "%1% at the last slice. Click to set it back."
+msgstr "%1% bij de laatste slice. Klik om terug te zetten."
+
+# AI Translated
+#, possible-boost-format
+msgid "%1% in the profile. Click to set it back."
+msgstr "%1% in het profiel. Klik om terug te zetten."
 
 msgid "Top/bottom shells"
 msgstr "Boven-/onderlagen"
