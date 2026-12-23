@@ -72,6 +72,8 @@ private:
 
     void add_goals(wxBoxSizer* sizer);
     void add_layer_heights(wxBoxSizer* sizer);
+    // The id of a setting in the tab: that of the first value when it has several.
+    std::string option_id(const std::string& key) const;
     void add_row(wxBoxSizer* sizer, const std::string& key, const wxString& title, bool pinned, bool hide_unavailable = false);
     void add_pinned(wxBoxSizer* sizer);
 

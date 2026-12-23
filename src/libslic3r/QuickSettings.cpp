@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <optional>
 #include <string>
 #include <utility>
@@ -141,6 +142,19 @@ bool PinnedSettings::toggle(const std::string& key)
         return false;
     m_keys.push_back(key);
     return true;
+}
+
+std::vector<SettingGroup> group_settings(const std::vector<std::string>& keys, const std::function<std::string(const std::string&)>& title_of)
+{
+    std::vector<SettingGroup> groups;
+    for (const std::string& key : keys) {
+        const std::string title = title_of(key);
+        auto              group = std::find_if(groups.begin(), groups.end(), [&title](const SettingGroup& other) { return other.title == title; });
+        if (group == groups.end())
+            group = groups.insert(groups.end(), SettingGroup{title, {}});
+        group->keys.push_back(key);
+    }
+    return groups;
 }
 
 std::vector<std::string> changed_keys(const DynamicPrintConfig& config, const DynamicPrintConfig& earlier, const std::vector<std::string>& keys)

@@ -159,6 +159,24 @@ TEST_CASE("Only process settings that are not always shown can be pinned", "[Qui
     CHECK(pins.keys().empty());
 }
 
+TEST_CASE("Pinned settings of one group are kept together", "[QuickSettings]")
+{
+    const auto title_of = [](const std::string& key) -> std::string {
+        if (key == "line_width" || key == "initial_layer_line_width")
+            return "Line width";
+        return key == "outer_wall_speed" ? "Other layers speed" : "";
+    };
+    const std::vector<SettingGroup> groups = group_settings({"line_width", "outer_wall_speed", "initial_layer_line_width", "notes"}, title_of);
+    REQUIRE(groups.size() == 3);
+    CHECK(groups[0].title == "Line width");
+    CHECK(groups[0].keys == std::vector<std::string>{"line_width", "initial_layer_line_width"});
+    CHECK(groups[1].title == "Other layers speed");
+    CHECK(groups[1].keys == std::vector<std::string>{"outer_wall_speed"});
+    CHECK(groups[2].title.empty());
+    CHECK(groups[2].keys == std::vector<std::string>{"notes"});
+    CHECK(group_settings({}, title_of).empty());
+}
+
 TEST_CASE("The changed settings are those that differ from an earlier config", "[QuickSettings]")
 {
     const DynamicPrintConfig before = process(0.24, 2, 15);

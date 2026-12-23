@@ -2,6 +2,7 @@
 
 #include "PrintConfig.hpp"
 
+#include <functional>
 #include <optional>
 #include <string>
 #include <utility>
@@ -62,6 +63,15 @@ private:
 
 // The settings of the quick view that are not pinned but always there.
 const std::vector<std::string>& fixed_keys();
+
+struct SettingGroup
+{
+    std::string              title;
+    std::vector<std::string> keys;
+};
+
+// The keys by the title that `title_of` gives them. Groups and keys keep the order in which they first appear.
+std::vector<SettingGroup> group_settings(const std::vector<std::string>& keys, const std::function<std::string(const std::string&)>& title_of);
 
 // Which of these keys have another value than in an earlier config. A key that one of them lacks is not a change.
 std::vector<std::string> changed_keys(const DynamicPrintConfig& config, const DynamicPrintConfig& earlier, const std::vector<std::string>& keys);

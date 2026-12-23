@@ -2028,14 +2028,14 @@ Tab::SettingRowState Tab::setting_row_state(const std::string &opt_id) const
                     if (opt.opt_id != opt_id)
                         continue;
                     if (line.toggle_visible) // shown on any owning page is enough
-                        return {true, line.label, line.label_en, line.get_options().size() > 1};
+                        return {true, line.label, line.label_en, line.get_options().size() > 1, group->title};
                     found = true;
                 }
             }
         }
     }
     // Never registered on a page -> visible, but with no row label to contribute.
-    return {!found, wxString(), wxString(), false};
+    return {!found, wxString(), wxString(), false, wxString()};
 }
 
 // To be called by custom widgets, load a value into a config,

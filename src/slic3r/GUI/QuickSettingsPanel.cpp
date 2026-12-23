@@ -319,8 +319,7 @@ void QuickSettingsPanel::add_row(wxBoxSizer* sizer, const std::string& key, cons
     const ConfigOption*    option = m_tab->get_config()->option(key);
     if (def == nullptr || option == nullptr)
         return;
-    const bool        vector = is_vector(*option);
-    const std::string opt_id = vector ? key + "#0" : key;
+    const std::string opt_id = option_id(key);
 
     Row row;
     row.key              = key;
@@ -345,7 +344,7 @@ void QuickSettingsPanel::add_row(wxBoxSizer* sizer, const std::string& key, cons
     line->Add(row.title, 1, wxALIGN_CENTER_VERTICAL | wxLEFT, pinned ? FromDIP(SidebarProps::ElementSpacing()) : 0);
 
     if (can_edit(*def, *option)) {
-        row.field = m_fields->add(key, *def, vector);
+        row.field = m_fields->add(key, *def, is_vector(*option));
         if (dynamic_cast<const CheckBox*>(row.field) == nullptr)
             row.field->getWindow()->SetMinSize(wxSize(row.field->getWindow()->GetSize().x, FromDIP(FIELD_HEIGHT)));
         line->Add(row.field->getWindow(), 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(SidebarProps::ElementSpacing()));
@@ -383,6 +382,12 @@ void QuickSettingsPanel::add_row(wxBoxSizer* sizer, const std::string& key, cons
     m_rows.push_back(row);
 }
 
+std::string QuickSettingsPanel::option_id(const std::string& key) const
+{
+    const ConfigOption* option = m_tab->get_config()->option(key);
+    return option != nullptr && is_vector(*option) ? key + "#0" : key;
+}
+
 void QuickSettingsPanel::add_pinned(wxBoxSizer* sizer)
 {
     auto* title = new ::StaticLine(m_content, false, _L("Pinned"), "pin");
@@ -398,12 +403,18 @@ void QuickSettingsPanel::add_pinned(wxBoxSizer* sizer)
         sizer->Add(hint, 0, wxEXPAND | wxALL, margin);
         return;
     }
-    for (const std::string& key : m_pins.keys())
-        if (const ConfigOptionDef* def = m_tab->get_config()->def()->get(key)) {
-            const ConfigOption* option = m_tab->get_config()->option(key);
-            const bool          vector = option != nullptr && is_vector(*option);
-            add_row(sizer, key, setting_name(*m_tab, *def, vector ? key + "#0" : key), true);
+    // Many names say little without their group: "Default" and "First layer" exist for widths, speeds and accelerations.
+    const auto group_title = [this](const std::string& key) { return into_u8(m_tab->setting_row_state(option_id(key)).group); };
+    for (const QuickSettings::SettingGroup& group : QuickSettings::group_settings(m_pins.keys(), group_title)) {
+        if (!group.title.empty()) {
+            auto* caption = new Label(m_content, Label::Body_12, _(group.title));
+            caption->SetForegroundColour(wxColour("#6B6B6B"));
+            sizer->Add(caption, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, margin);
         }
+        for (const std::string& key : group.keys)
+            if (const ConfigOptionDef* def = m_tab->get_config()->def()->get(key))
+                add_row(sizer, key, setting_name(*m_tab, *def, option_id(key)), true);
+    }
     sizer->AddSpacer(margin);
 }
 

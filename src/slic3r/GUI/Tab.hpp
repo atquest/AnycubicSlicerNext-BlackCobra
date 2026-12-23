@@ -486,6 +486,7 @@ public:
         wxString label;         // Line::label the row draws (may change at runtime)
         wxString label_en;      // Line::label_en, the untranslated English of label
         bool     multi{false};  // row packs several options, so label is precomposed
+        wxString group;         // untranslated title of the group the row is in
     };
     SettingRowState setting_row_state(const std::string &opt_id) const;
 
