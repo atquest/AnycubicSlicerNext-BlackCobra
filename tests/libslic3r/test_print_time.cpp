@@ -1,5 +1,6 @@
 #include <catch2/catch_all.hpp>
 
+#include "libslic3r/PrintConfig.hpp"
 #include "libslic3r/PrintTime.hpp"
 
 #include <cstdlib>
@@ -183,3 +184,143 @@ TEST_CASE("The finish time follows daylight saving changes", "[PrintTime]")
     }
 }
 #endif
+
+namespace {
+
+PrintTime::SliceSnapshot snapshot(double seconds)
+{
+    PrintTime::SliceSnapshot result;
+    result.total_seconds    = seconds;
+    result.filament_grams   = 10.;
+    result.cost             = 0.25;
+    result.config           = DynamicPrintConfig::full_print_config();
+    result.printer_preset   = "Printer A";
+    result.filament_presets = {"PLA"};
+    result.model_hash       = 1;
+    return result;
+}
+
+} // namespace
+
+TEST_CASE("Slices are compared with the previous one of the same plate", "[PrintTime]")
+{
+    PrintTime::SliceHistory history;
+
+    SECTION("a first slice has nothing to compare with") {
+        history.record(0, snapshot(8100.));
+        CHECK_FALSE(history.delta(0).has_value());
+        REQUIRE(history.last(0) != nullptr);
+        CHECK(history.last(0)->total_seconds == 8100.);
+    }
+    SECTION("an unknown plate has no slice") {
+        CHECK_FALSE(history.delta(3).has_value());
+        CHECK(history.last(3) == nullptr);
+    }
+    SECTION("the second slice reports the difference") {
+        history.record(0, snapshot(8100.));
+        PrintTime::SliceSnapshot next = snapshot(9300.);
+        next.filament_grams           = 12.;
+        next.cost                     = 0.30;
+        history.record(0, next);
+
+        const std::optional<PrintTime::SliceDelta> delta = history.delta(0);
+        REQUIRE(delta.has_value());
+        CHECK_THAT(delta->seconds, Catch::Matchers::WithinAbs(1200., 1e-9));
+        CHECK_THAT(delta->filament_grams, Catch::Matchers::WithinAbs(2., 1e-9));
+        CHECK_THAT(delta->cost, Catch::Matchers::WithinAbs(0.05, 1e-9));
+        CHECK(delta->changed_keys.empty());
+        CHECK_FALSE(delta->model_changed);
+        CHECK_FALSE(delta->printer_changed);
+        CHECK_FALSE(delta->filament_changed);
+    }
+    SECTION("the third slice is compared with the second") {
+        history.record(0, snapshot(8100.));
+        history.record(0, snapshot(9300.));
+        history.record(0, snapshot(9000.));
+        REQUIRE(history.delta(0).has_value());
+        CHECK_THAT(history.delta(0)->seconds, Catch::Matchers::WithinAbs(-300., 1e-9));
+    }
+    SECTION("plates do not affect each other") {
+        history.record(0, snapshot(8100.));
+        history.record(1, snapshot(9300.));
+        CHECK_FALSE(history.delta(0).has_value());
+        CHECK_FALSE(history.delta(1).has_value());
+    }
+    SECTION("a forgotten plate starts again") {
+        history.record(0, snapshot(8100.));
+        history.record(0, snapshot(9300.));
+        history.record(1, snapshot(5000.));
+        history.forget(0);
+        CHECK(history.last(0) == nullptr);
+        CHECK_FALSE(history.delta(0).has_value());
+        CHECK(history.last(1) != nullptr);
+        history.clear();
+        CHECK(history.last(1) == nullptr);
+    }
+}
+
+TEST_CASE("A slice comparison names what changed", "[PrintTime]")
+{
+    const PrintTime::SliceSnapshot previous = snapshot(8100.);
+    PrintTime::SliceSnapshot       current  = snapshot(9300.);
+
+    SECTION("a process setting") {
+        current.config.set_deserialize_strict("wall_loops", "7");
+        CHECK(PrintTime::compare(previous, current).changed_keys == t_config_option_keys{"wall_loops"});
+    }
+    SECTION("a setting of the same filament") {
+        current.config.set_deserialize_strict("filament_max_volumetric_speed", "3");
+        const PrintTime::SliceDelta delta = PrintTime::compare(previous, current);
+        CHECK(delta.filament_changed);
+        CHECK_FALSE(delta.printer_changed);
+        CHECK(delta.changed_keys.empty());
+    }
+    SECTION("a setting of the same printer") {
+        current.config.set_deserialize_strict("machine_max_speed_x", "77,77");
+        const PrintTime::SliceDelta delta = PrintTime::compare(previous, current);
+        CHECK(delta.printer_changed);
+        CHECK_FALSE(delta.filament_changed);
+        CHECK(delta.changed_keys.empty());
+    }
+    SECTION("the filament, without its settings") {
+        current.filament_presets = {"PETG"};
+        current.config.set_deserialize_strict("nozzle_temperature", "250");
+        const PrintTime::SliceDelta delta = PrintTime::compare(previous, current);
+        CHECK(delta.filament_changed);
+        CHECK(delta.changed_keys.empty());
+    }
+    SECTION("the printer") {
+        current.printer_preset = "Printer B";
+        current.config.set_deserialize_strict("compatible_printers", "\"Printer B\"");
+        const PrintTime::SliceDelta delta = PrintTime::compare(previous, current);
+        CHECK(delta.printer_changed);
+        CHECK(delta.changed_keys.empty());
+    }
+    SECTION("the model") {
+        current.model_hash = 2;
+        CHECK(PrintTime::compare(previous, current).model_changed);
+    }
+}
+
+TEST_CASE("A plate shows the most relevant state", "[PrintTime]")
+{
+    using PrintTime::PlateState;
+
+    const bool slicing      = GENERATE(false, true);
+    const bool valid        = GENERATE(false, true);
+    const bool failed       = GENERATE(false, true);
+    const bool has_previous = GENERATE(false, true);
+    CAPTURE(slicing, valid, failed, has_previous);
+
+    const PlateState state = PrintTime::resolve_plate_state(slicing, valid, failed, has_previous);
+    if (slicing)
+        CHECK(state == PlateState::Slicing);
+    else if (valid)
+        CHECK(state == PlateState::Ready);
+    else if (failed)
+        CHECK(state == PlateState::Failed);
+    else if (has_previous)
+        CHECK(state == PlateState::Stale);
+    else
+        CHECK(state == PlateState::NotSliced);
+}

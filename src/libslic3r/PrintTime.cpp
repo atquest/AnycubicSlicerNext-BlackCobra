@@ -1,8 +1,24 @@
 #include "PrintTime.hpp"
 
+#include "Config.hpp"
+#include "Model.hpp"
+#include "Point.hpp"
+#include "Preset.hpp"
+#include "Print.hpp"
+#include "PrintConfig.hpp"
+#include "TriangleMesh.hpp"
+
+#include <boost/functional/hash.hpp>
+
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <ctime>
+#include <optional>
+#include <set>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace Slic3r::PrintTime {
 
@@ -57,6 +73,47 @@ std::time_t start_time(std::time_t now, int minute_of_day)
     return std::mktime(&tm);
 }
 
+void hash_matrix(std::size_t& seed, const Transform3d& matrix)
+{
+    for (Eigen::Index i = 0; i < matrix.matrix().size(); ++i)
+        boost::hash_combine(seed, matrix.matrix().data()[i]);
+}
+
+// Shapes, sizes and placement of everything on the plate. Not a content hash: two meshes with
+// the same number of triangles and the same volume count as equal.
+std::size_t hash_model(const Print& print)
+{
+    std::size_t seed = 0;
+    for (const PrintObject* object : print.objects()) {
+        for (const ModelVolume* volume : object->model_object()->volumes) {
+            boost::hash_combine(seed, int(volume->type()));
+            boost::hash_combine(seed, volume->mesh().facets_count());
+            boost::hash_combine(seed, volume->mesh().stats().volume);
+            hash_matrix(seed, volume->get_matrix());
+        }
+        for (const PrintInstance& instance : object->instances())
+            hash_matrix(seed, instance.model_instance->get_matrix());
+    }
+    return seed;
+}
+
+// Options that describe a preset or the output file, not the print itself.
+bool is_bookkeeping(const t_config_option_key& key)
+{
+    static const std::set<std::string> keys{"compatible_printers",
+                                            "compatible_printers_condition",
+                                            "compatible_prints",
+                                            "compatible_prints_condition",
+                                            "inherits",
+                                            "notes",
+                                            "filename_format",
+                                            "print_extruder_id",
+                                            "print_extruder_variant"};
+    return keys.count(key) > 0;
+}
+
+std::set<std::string> to_set(const std::vector<std::string>& keys) { return {keys.begin(), keys.end()}; }
+
 } // namespace
 
 Duration round_to_minutes(double seconds)
@@ -80,6 +137,88 @@ FinishTime compute_finish(const FinishInput& input)
     result.finish_day_offset = calendar_days_between(input.now, result.finish);
     result.excludes_warmup   = !input.warmup_seconds.has_value();
     return result;
+}
+
+SliceSnapshot take_snapshot(const Print& print, double total_seconds)
+{
+    SliceSnapshot snapshot;
+    snapshot.total_seconds  = total_seconds;
+    snapshot.filament_grams = print.print_statistics().total_weight;
+    snapshot.cost           = print.print_statistics().total_cost;
+    snapshot.config         = print.full_print_config();
+    if (const auto* printer = snapshot.config.option<ConfigOptionString>("printer_settings_id"))
+        snapshot.printer_preset = printer->value;
+    if (const auto* filaments = snapshot.config.option<ConfigOptionStrings>("filament_settings_id"))
+        snapshot.filament_presets = filaments->values;
+    snapshot.model_hash = hash_model(print);
+    return snapshot;
+}
+
+SliceDelta compare(const SliceSnapshot& previous, const SliceSnapshot& current)
+{
+    static const std::set<std::string> process_keys  = to_set(Preset::print_options());
+    static const std::set<std::string> filament_keys = to_set(Preset::filament_options());
+    static const std::set<std::string> printer_keys  = to_set(Preset::printer_options());
+
+    SliceDelta delta;
+    delta.seconds          = current.total_seconds - previous.total_seconds;
+    delta.filament_grams   = current.filament_grams - previous.filament_grams;
+    delta.cost             = current.cost - previous.cost;
+    delta.model_changed    = current.model_hash != previous.model_hash;
+    delta.printer_changed  = current.printer_preset != previous.printer_preset;
+    delta.filament_changed = current.filament_presets != previous.filament_presets;
+
+    for (const t_config_option_key& key : previous.config.diff(current.config)) {
+        if (is_bookkeeping(key))
+            continue;
+        if (process_keys.count(key) > 0)
+            delta.changed_keys.push_back(key);
+        else if (filament_keys.count(key) > 0)
+            delta.filament_changed = true;
+        else if (printer_keys.count(key) > 0)
+            delta.printer_changed = true;
+    }
+    return delta;
+}
+
+void SliceHistory::record(int print_index, SliceSnapshot snapshot)
+{
+    const auto it = m_plates.find(print_index);
+    if (it == m_plates.end()) {
+        m_plates.emplace(print_index, Entry{std::nullopt, std::move(snapshot)});
+        return;
+    }
+    it->second.previous = std::move(it->second.current);
+    it->second.current  = std::move(snapshot);
+}
+
+std::optional<SliceDelta> SliceHistory::delta(int print_index) const
+{
+    const auto it = m_plates.find(print_index);
+    if (it == m_plates.end() || !it->second.previous)
+        return std::nullopt;
+    return compare(*it->second.previous, it->second.current);
+}
+
+const SliceSnapshot* SliceHistory::last(int print_index) const
+{
+    const auto it = m_plates.find(print_index);
+    return it == m_plates.end() ? nullptr : &it->second.current;
+}
+
+void SliceHistory::forget(int print_index) { m_plates.erase(print_index); }
+
+void SliceHistory::clear() { m_plates.clear(); }
+
+PlateState resolve_plate_state(bool slicing, bool valid, bool failed, bool has_previous)
+{
+    if (slicing)
+        return PlateState::Slicing;
+    if (valid)
+        return PlateState::Ready;
+    if (failed)
+        return PlateState::Failed;
+    return has_previous ? PlateState::Stale : PlateState::NotSliced;
 }
 
 } // namespace Slic3r::PrintTime

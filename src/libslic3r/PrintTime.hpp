@@ -1,7 +1,20 @@
 #pragma once
 
+#include "Config.hpp"
+#include "PrintConfig.hpp"
+
+#include <cstddef>
 #include <ctime>
+#include <map>
 #include <optional>
+#include <string>
+#include <vector>
+
+namespace Slic3r {
+
+class Print;
+
+} // namespace Slic3r
 
 namespace Slic3r::PrintTime {
 
@@ -34,5 +47,57 @@ struct FinishTime
 };
 
 FinishTime compute_finish(const FinishInput& input);
+
+// What a finished slice looked like, kept to explain the next one.
+struct SliceSnapshot
+{
+    double                   total_seconds{0.};
+    double                   filament_grams{0.};
+    double                   cost{0.};
+    DynamicPrintConfig       config;
+    std::string              printer_preset;
+    std::vector<std::string> filament_presets;
+    std::size_t              model_hash{0};
+};
+
+struct SliceDelta
+{
+    double               seconds{0.};
+    double               filament_grams{0.};
+    double               cost{0.};
+    bool                 model_changed{false};
+    bool                 printer_changed{false};  // another preset, or a setting of the preset
+    bool                 filament_changed{false}; // likewise
+    t_config_option_keys changed_keys; // process settings only
+};
+
+// Describes a print that has been sliced. The statistics are filled in by the G-code export.
+SliceSnapshot take_snapshot(const Print& print, double total_seconds);
+
+SliceDelta compare(const SliceSnapshot& previous, const SliceSnapshot& current);
+
+// The last two slices of each plate, for this session. Main thread only.
+class SliceHistory
+{
+public:
+    void                      record(int print_index, SliceSnapshot snapshot);
+    std::optional<SliceDelta> delta(int print_index) const; // empty until a plate has two slices
+    const SliceSnapshot*      last(int print_index) const;
+    void                      forget(int print_index);
+    void                      clear();
+
+private:
+    struct Entry
+    {
+        std::optional<SliceSnapshot> previous;
+        SliceSnapshot                current;
+    };
+    std::map<int, Entry> m_plates;
+};
+
+enum class PlateState { NotSliced, Slicing, Ready, Stale, Failed };
+
+// Stale: sliced before, but the settings or the model changed since.
+PlateState resolve_plate_state(bool slicing, bool valid, bool failed, bool has_previous);
 
 } // namespace Slic3r::PrintTime
