@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orca Slicer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 11:31-0600\n"
+"POT-Creation-Date: 2026-12-23 13:47+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -10091,6 +10091,72 @@ msgid "No wiki link available for this printer."
 msgstr "Er is geen wikilink beschikbaar voor deze printer."
 
 # AI Translated
+#. TRN A print duration in days, hours and minutes, for example "1 d 4 h 05 min".
+#, boost-format
+msgid "%1% d %2% h %3% min"
+msgstr "%1% d %2% u %3% min"
+
+# AI Translated
+#. TRN A print duration in hours and minutes, for example "2 h 05 min".
+#, boost-format
+msgid "%1% h %2% min"
+msgstr "%1% u %2% min"
+
+# AI Translated
+#. TRN A print duration in minutes.
+#, boost-format
+msgid "%1% min"
+msgstr "%1% min"
+
+# AI Translated
+#. TRN When a print will be finished. %1% is a time of day.
+#, boost-format
+msgid "done at %1%"
+msgstr "klaar om %1%"
+
+# AI Translated
+#. TRN When a print will be finished. %1% is a time of day.
+#, boost-format
+msgid "done tomorrow at %1%"
+msgstr "morgen klaar om %1%"
+
+# AI Translated
+#. TRN When a print will be finished. %1% is a short date such as "Fri 25 Dec", %2% a time of day.
+#, boost-format
+msgid "done on %1% at %2%"
+msgstr "klaar op %1% om %2%"
+
+# AI Translated
+msgid "About the same time as the previous slice"
+msgstr "Ongeveer even lang als de vorige slice"
+
+# AI Translated
+#. TRN %1% is a duration, for example "12 min".
+#, boost-format
+msgid "%1% longer than the previous slice"
+msgstr "%1% langer dan de vorige slice"
+
+# AI Translated
+#. TRN %1% is a duration, for example "12 min".
+#, boost-format
+msgid "%1% shorter than the previous slice"
+msgstr "%1% korter dan de vorige slice"
+
+# AI Translated
+#. TRN %1% is a list of what changed since the previous slice, for example "Layer height, Wall loops".
+#, boost-format
+msgid "Changed: %1%"
+msgstr "Gewijzigd: %1%"
+
+# AI Translated
+#. TRN %1% is a list of setting names, %2% the number of changed settings that are not in the list.
+#, boost-format
+msgid "Changed: %1% and %2% more"
+msgid_plural "Changed: %1% and %2% more"
+msgstr[0] "Gewijzigd: %1% en nog %2%"
+msgstr[1] "Gewijzigd: %1% en nog %2%"
+
+# AI Translated
 msgid "Unavailable while heating maintenance function is on."
 msgstr "Niet beschikbaar wanneer de functie voor verwarmingsonderhoud aan staat."
 
@@ -10342,6 +10408,48 @@ msgstr "%1% met %2%\n"
 #, boost-format
 msgid "Slicing plate %1%: %2%"
 msgstr "Printbed %1% slicen: %2%"
+
+# AI Translated
+#. TRN Label of a field for the time of day at which the print will be started.
+msgid "Start time"
+msgstr "Starttijd"
+
+# AI Translated
+#. TRN Label of a field for how long the printer heats up and prepares before it prints, in minutes.
+msgid "Warm-up (min)"
+msgstr "Opwarmen (min)"
+
+# AI Translated
+#. TRN Shown in the start time field when the print starts right away.
+msgctxt "Start time"
+msgid "now"
+msgstr "nu"
+
+# AI Translated
+msgid "Without warm-up"
+msgstr "Exclusief opwarmen"
+
+# AI Translated
+#. TRN Progress of slicing. %1% is a percentage.
+#, boost-format
+msgid "Slicing, %1%%%"
+msgstr "Slicen, %1%%%"
+
+# AI Translated
+msgid "Not sliced yet"
+msgstr "Nog niet gesliced"
+
+# AI Translated
+msgid "Changed, slice again"
+msgstr "Gewijzigd, opnieuw slicen"
+
+# AI Translated
+msgid "Slicing failed"
+msgstr "Slicen mislukt"
+
+# AI Translated
+msgid "all plates"
+msgstr "alle printbedden"
 
 msgid "Invalid name, the following characters are not allowed:"
 msgstr "Ongeldige naam, the volgende karakters zijn niet toegestaan:"

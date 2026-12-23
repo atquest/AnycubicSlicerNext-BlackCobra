@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 11:31-0600\n"
+"POT-Creation-Date: 2026-12-23 13:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -8531,6 +8531,61 @@ msgstr ""
 msgid "No wiki link available for this printer."
 msgstr ""
 
+#. TRN A print duration in days, hours and minutes, for example "1 d 4 h 05 min".
+#, possible-boost-format
+msgid "%1% d %2% h %3% min"
+msgstr ""
+
+#. TRN A print duration in hours and minutes, for example "2 h 05 min".
+#, possible-boost-format
+msgid "%1% h %2% min"
+msgstr ""
+
+#. TRN A print duration in minutes.
+#, possible-boost-format
+msgid "%1% min"
+msgstr ""
+
+#. TRN When a print will be finished. %1% is a time of day.
+#, possible-boost-format
+msgid "done at %1%"
+msgstr ""
+
+#. TRN When a print will be finished. %1% is a time of day.
+#, possible-boost-format
+msgid "done tomorrow at %1%"
+msgstr ""
+
+#. TRN When a print will be finished. %1% is a short date such as "Fri 25 Dec", %2% a time of day.
+#, possible-boost-format
+msgid "done on %1% at %2%"
+msgstr ""
+
+msgid "About the same time as the previous slice"
+msgstr ""
+
+#. TRN %1% is a duration, for example "12 min".
+#, possible-boost-format
+msgid "%1% longer than the previous slice"
+msgstr ""
+
+#. TRN %1% is a duration, for example "12 min".
+#, possible-boost-format
+msgid "%1% shorter than the previous slice"
+msgstr ""
+
+#. TRN %1% is a list of what changed since the previous slice, for example "Layer height, Wall loops".
+#, possible-boost-format
+msgid "Changed: %1%"
+msgstr ""
+
+#. TRN %1% is a list of setting names, %2% the number of changed settings that are not in the list.
+#, possible-boost-format
+msgid "Changed: %1% and %2% more"
+msgid_plural "Changed: %1% and %2% more"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Unavailable while heating maintenance function is on."
 msgstr ""
 
@@ -8722,6 +8777,39 @@ msgstr ""
 #. TRN Slicing progress. %1% is the plate number, %2% the current slicing step.
 #, possible-boost-format
 msgid "Slicing plate %1%: %2%"
+msgstr ""
+
+#. TRN Label of a field for the time of day at which the print will be started.
+msgid "Start time"
+msgstr ""
+
+#. TRN Label of a field for how long the printer heats up and prepares before it prints, in minutes.
+msgid "Warm-up (min)"
+msgstr ""
+
+#. TRN Shown in the start time field when the print starts right away.
+msgctxt "Start time"
+msgid "now"
+msgstr ""
+
+msgid "Without warm-up"
+msgstr ""
+
+#. TRN Progress of slicing. %1% is a percentage.
+#, possible-boost-format
+msgid "Slicing, %1%%%"
+msgstr ""
+
+msgid "Not sliced yet"
+msgstr ""
+
+msgid "Changed, slice again"
+msgstr ""
+
+msgid "Slicing failed"
+msgstr ""
+
+msgid "all plates"
 msgstr ""
 
 msgid "Invalid name, the following characters are not allowed:"
