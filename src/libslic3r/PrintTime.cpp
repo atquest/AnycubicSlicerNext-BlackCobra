@@ -15,6 +15,7 @@
 #include <cstddef>
 #include <ctime>
 #include <optional>
+#include <regex>
 #include <set>
 #include <string>
 #include <utility>
@@ -126,6 +127,21 @@ Duration round_to_minutes(double seconds)
     return duration;
 }
 
+std::optional<int> parse_minute_of_day(const std::string& text)
+{
+    static const std::regex with_separator("\\s*(\\d{1,2})[:.](\\d{2})\\s*");
+    static const std::regex digits_only("\\s*(\\d{1,2})(\\d{2})?\\s*");
+
+    std::smatch match;
+    if (!std::regex_match(text, match, with_separator) && !std::regex_match(text, match, digits_only))
+        return std::nullopt;
+    const int hour   = std::stoi(match[1].str());
+    const int minute = match[2].matched ? std::stoi(match[2].str()) : 0;
+    if (hour > 23 || minute > 59)
+        return std::nullopt;
+    return hour * 60 + minute;
+}
+
 FinishTime compute_finish(const FinishInput& input)
 {
     FinishTime result;
@@ -219,6 +235,14 @@ PlateState resolve_plate_state(bool slicing, bool valid, bool failed, bool has_p
     if (failed)
         return PlateState::Failed;
     return has_previous ? PlateState::Stale : PlateState::NotSliced;
+}
+
+PlateState combine_plate_states(const std::vector<PlateState>& states)
+{
+    for (PlateState state : {PlateState::Slicing, PlateState::Failed, PlateState::Stale, PlateState::NotSliced})
+        if (std::find(states.begin(), states.end(), state) != states.end())
+            return state;
+    return states.empty() ? PlateState::NotSliced : PlateState::Ready;
 }
 
 } // namespace Slic3r::PrintTime

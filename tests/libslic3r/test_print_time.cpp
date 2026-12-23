@@ -7,6 +7,7 @@
 #include <ctime>
 #include <optional>
 #include <string>
+#include <vector>
 
 using namespace Slic3r;
 
@@ -323,4 +324,29 @@ TEST_CASE("A plate shows the most relevant state", "[PrintTime]")
         CHECK(state == PlateState::Stale);
     else
         CHECK(state == PlateState::NotSliced);
+}
+
+TEST_CASE("A typed start time is read as a time of day", "[PrintTime]")
+{
+    struct Case { const char* text; std::optional<int> minute; };
+    const Case c = GENERATE(Case{"08:30", 510}, Case{"8:30", 510}, Case{" 8.30 ", 510}, Case{"0830", 510}, Case{"830", 510},
+                            Case{"8", 480}, Case{"22", 1320}, Case{"0:00", 0}, Case{"23:59", 1439}, Case{"24:00", std::nullopt},
+                            Case{"12:60", std::nullopt}, Case{"2460", std::nullopt}, Case{"25", std::nullopt}, Case{"8:3", std::nullopt},
+                            Case{"8:300", std::nullopt}, Case{"-8:30", std::nullopt}, Case{"12345", std::nullopt}, Case{"noon", std::nullopt},
+                            Case{":30", std::nullopt}, Case{"8:", std::nullopt}, Case{"", std::nullopt});
+    CAPTURE(c.text);
+    CHECK(PrintTime::parse_minute_of_day(c.text) == c.minute);
+}
+
+TEST_CASE("All plates together show the state that needs attention first", "[PrintTime]")
+{
+    using PrintTime::PlateState;
+    struct Case { std::vector<PlateState> plates; PlateState combined; };
+    const Case c = GENERATE(Case{{}, PlateState::NotSliced},
+                            Case{{PlateState::Ready, PlateState::Ready}, PlateState::Ready},
+                            Case{{PlateState::Ready, PlateState::NotSliced}, PlateState::NotSliced},
+                            Case{{PlateState::NotSliced, PlateState::Stale, PlateState::Ready}, PlateState::Stale},
+                            Case{{PlateState::Stale, PlateState::Failed}, PlateState::Failed},
+                            Case{{PlateState::Failed, PlateState::Slicing, PlateState::Ready}, PlateState::Slicing});
+    CHECK(PrintTime::combine_plate_states(c.plates) == c.combined);
 }

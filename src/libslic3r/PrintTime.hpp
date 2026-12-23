@@ -29,6 +29,9 @@ struct Duration
 // Rounds to the nearest minute. Any print shorter than a minute counts as one minute.
 Duration round_to_minutes(double seconds);
 
+// Reads a typed time of day: "8:30", "8.30", "0830" or "8". Empty when it is not a valid time.
+std::optional<int> parse_minute_of_day(const std::string& text);
+
 struct FinishInput
 {
     std::time_t           now{0};
@@ -99,5 +102,8 @@ enum class PlateState { NotSliced, Slicing, Ready, Stale, Failed };
 
 // Stale: sliced before, but the settings or the model changed since.
 PlateState resolve_plate_state(bool slicing, bool valid, bool failed, bool has_previous);
+
+// One state for several plates: the one that needs attention first. Ready only when all plates are.
+PlateState combine_plate_states(const std::vector<PlateState>& states);
 
 } // namespace Slic3r::PrintTime
