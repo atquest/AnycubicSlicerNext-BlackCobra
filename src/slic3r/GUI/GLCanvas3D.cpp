@@ -2746,7 +2746,8 @@ void GLCanvas3D::_render_frame(bool scene_dirty, bool only_init)
             int dpi = get_dpi_for_window(wxGetApp().GetTopWindow());
             scale_factor *= (float) dpi / (float) DPI_DEFAULT;
 #endif // WIN32
-            right_margin = SLIDER_RIGHT_MARGIN * scale_factor * GCODE_VIEWER_SLIDER_SCALE;
+            const float slider_scale = scale_factor * GCODE_VIEWER_SLIDER_SCALE;
+            right_margin = IMSlider::vertical_slider_window_width(float(get_canvas_size().get_width()), slider_scale) * slider_scale;
             bottom_margin = SLIDER_BOTTOM_MARGIN * scale_factor * GCODE_VIEWER_SLIDER_SCALE;
         }
         wxGetApp().plater()->get_notification_manager()->render_notifications(*this, get_overlay_window_width(), bottom_margin, right_margin);
@@ -10019,8 +10020,10 @@ bool GLCanvas3D::_bind_gcode_shadow_map(bool bind) const
 
 void GLCanvas3D::_render_gcode_overlay(int canvas_width, int canvas_height)
 {
-    m_gcode_viewer.render_overlay(canvas_width, canvas_height, SLIDER_RIGHT_MARGIN * GCODE_VIEWER_SLIDER_SCALE);
     IMSlider *layers_slider = m_gcode_viewer.get_layers_slider();
+    // ORCA: match right margin to the vertical slider window width to prevent overlap.
+    const float right_margin = IMSlider::vertical_slider_window_width(float(canvas_width), layers_slider->m_scale) * GCODE_VIEWER_SLIDER_SCALE;
+    m_gcode_viewer.render_overlay(canvas_width, canvas_height, right_margin);
     IMSlider *moves_slider  = m_gcode_viewer.get_moves_slider();
 
     if (layers_slider->is_need_post_tick_event()) {

@@ -8,6 +8,7 @@
 #include <imgui/imgui.h>
 #include <vector>
 #include "libslic3r/CustomGCode.hpp"
+#include "libslic3r/PrintTime.hpp"
 #include <string>
 #include <wx/event.h>
 #include <wx/slider.h>
@@ -136,7 +137,8 @@ public:
     float m_scale = 1.0;
     void set_scale(float scale = 1.0);
     // ORCA: expose vertical slider width for right-margin alignment in the preview UI.
-    static float vertical_slider_window_width();
+    // In slider units, so to be multiplied by the scale of the slider. Smaller on a narrow canvas.
+    static float vertical_slider_window_width(float canvas_width, float slider_scale);
     void on_change_color_mode(bool is_dark);
     void set_menu_enable(bool enable = true) { m_menu_enable = enable; }
 
@@ -155,19 +157,27 @@ protected:
     void render_edit_menu(const TickCode& tick); //menu
     void draw_background_and_groove(const ImRect& bg_rect, const ImRect& groove);
     void draw_colored_band(const ImRect& groove, const ImRect& slideable_region);
+    // Draws the time of each layer as a bar that grows to the left, next to the height of the layer on the slider.
+    void draw_layer_bars(const ImRect& bars, const ImRect& slideable_region);
     void draw_custom_label_block(const ImVec2 anchor, CustomGCode::Type type);
     void draw_ticks(const ImRect& slideable_region);
     void draw_tick_on_mouse_position(const ImRect& slideable_region);
     void show_tooltip(const TickCode& tick); //menu
     void show_tooltip(const std::string tooltip); //menu
     bool vertical_slider(const char* str_id, int* higher_value, int* lower_value,
-        std::string& higher_label, std::string& lower_label,
+        const std::vector<std::string>& higher_label, const std::vector<std::string>& lower_label,
         int v_min, int v_max, const ImVec2& size,
         SelectedSlider& selection, bool one_layer_flag = false, float scale = 1.0f);
     bool is_wipe_tower_layer(int tick) const;
 
 private:
     std::string get_label(int tick, LabelType label_type = ltHeightWithLayer);
+    bool        has_layer_times() const { return !m_layer_times.empty() && m_layer_times.size() == m_values.size(); }
+    bool        shows_layer_bars() const { return m_show_layer_bars && !m_compact; }
+    std::vector<std::string> get_layer_label(int tick); // number and height
+    // Lines of the label at the upper handle: the time at which the layer is done, the time left, the layer and its height.
+    std::vector<std::string> get_time_label(int tick);
+    std::string get_layer_tooltip(int tick);
     double get_double_value(const SelectedSlider& selection);
     int    get_tick_from_value(double value, bool force_lower_bound = false);
     float get_pos_from_value(int v_min, int v_max, int value, const ImRect& rect);
@@ -227,6 +237,9 @@ private:
     TickCodeInfo             m_ticks;
     std::vector<double>      m_layers_times;
     std::vector<double>      m_layers_values;
+    PrintTime::LayerTimes    m_layer_times; // empty when the times are not known for each value
+    bool                     m_show_layer_bars{ false };
+    bool                     m_compact{ false }; // no room for the bars and the time left, the tooltip still has the times
     std::vector<std::string> m_extruder_colors;
     bool                     m_can_change_color;
     std::string              m_print_obj_idxs;

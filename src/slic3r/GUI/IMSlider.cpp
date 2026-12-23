@@ -43,6 +43,12 @@
 #include "slic3r/GUI/GLCanvas3D.hpp"
 #include "slic3r/GUI/I18N.hpp"
 #include "slic3r/GUI/Plater.hpp"
+#include "slic3r/GUI/PrintTimeText.hpp"
+#include "slic3r/GUI/format.hpp"
+#include "libslic3r/PrintTime.hpp"
+#include <boost/algorithm/string/classification.hpp>
+#include <boost/algorithm/string/split.hpp>
+#include <boost/algorithm/string/trim.hpp>
 
 namespace Slic3r {
 
@@ -58,7 +64,11 @@ inline double miscalculation() { return scale_(scale_(1)); }
 static const float  LEFT_MARGIN       = 13.0f + 100.0f;  // avoid thumbnail toolbar
 static const float  HORIZONTAL_SLIDER_WINDOW_HEIGHT  = 64.0f;
 // ORCA: widen slider window to account for one-layer label box left shift.
-static const float  VERTICAL_SLIDER_WINDOW_WIDTH     = 164.0f;
+static const float  VERTICAL_SLIDER_WINDOW_WIDTH     = 330.0f;
+static const float  COMPACT_SLIDER_WINDOW_WIDTH      = 164.0f;
+// Below this width the plate thumbnails, the legend and the full slider do not fit next to each other.
+static const float  COMPACT_CANVAS_WIDTH             = 1240.0f;
+static const float  LAYER_BARS_WIDTH                 = 40.0f;
 static const float  GROOVE_WIDTH      = 12.0f;
 static const ImVec2 ONE_LAYER_MARGIN  = ImVec2(20.0f, 20.0f);
 static const ImVec2 ONE_LAYER_BUTTON_SIZE  = ImVec2(56.0f, 56.0f);
@@ -73,9 +83,9 @@ static int m_tick_value = -1;
 static ImVec4 m_tick_rect;
 
 // ORCA: keep the slider window width in one place for layout alignment.
-float IMSlider::vertical_slider_window_width()
+float IMSlider::vertical_slider_window_width(float canvas_width, float slider_scale)
 {
-    return VERTICAL_SLIDER_WINDOW_WIDTH;
+    return canvas_width < COMPACT_CANVAS_WIDTH * slider_scale ? COMPACT_SLIDER_WINDOW_WIDTH : VERTICAL_SLIDER_WINDOW_WIDTH;
 }
 
 bool equivalent_areas(const double& bottom_area, const double& top_area)
@@ -327,6 +337,9 @@ void IMSlider::SetTicksValues(const Info &custom_gcode_per_print_z)
 void IMSlider::SetLayersTimes(const std::vector<float> &layers_times, float total_time)
 {
     m_layers_times.clear();
+    m_layer_times     = PrintTime::LayerTimes(layers_times, total_time);
+    // Objects that are printed one by one take the same heights several times, so a bar would not belong to one height.
+    m_show_layer_bars = has_layer_times() && m_draw_mode != dmSequentialFffPrint && !PrintTime::starts_over(m_values);
     if (layers_times.empty()) return;
     m_layers_times.resize(layers_times.size(), 0.0);
     m_layers_times[0] = layers_times[0];
@@ -350,8 +363,10 @@ void IMSlider::SetLayersTimes(const std::vector<float> &layers_times, float tota
 
 void IMSlider::SetLayersTimes(const std::vector<double> &layers_times)
 {
-    m_is_wipe_tower = false;
-    m_layers_times  = layers_times;
+    m_is_wipe_tower   = false;
+    m_layers_times    = layers_times;
+    m_layer_times     = PrintTime::LayerTimes();
+    m_show_layer_bars = false;
     for (size_t i = 1; i < m_layers_times.size(); i++) m_layers_times[i] += m_layers_times[i - 1];
 }
 
@@ -688,6 +703,37 @@ void IMSlider::draw_colored_band(const ImRect& groove, const ImRect& slideable_r
     }
 }
 
+void IMSlider::draw_layer_bars(const ImRect& bars, const ImRect& slideable_region)
+{
+    const float              row_height = std::max(1.0f, std::floor(m_scale));
+    const std::vector<float> rows       = m_layer_times.slowest_per_row(size_t(slideable_region.GetHeight() / row_height) + 1);
+    const float              reference  = m_layer_times.reference();
+    if (rows.empty() || reference <= 0.0f)
+        return;
+
+    // The length compares with the slowest layer. The colour goes from green through yellow to orange for layers
+    // that take longer than most, so an even print stays green. Layers that are not in view are faded.
+    const ImVec4 fast   = ImGui::ColorConvertU32ToFloat4(BRAND_COLOR);
+    const ImVec4 medium = m_is_dark ? ImVec4(0.93f, 0.80f, 0.32f, 1.0f) : ImVec4(0.90f, 0.72f, 0.12f, 1.0f);
+    const ImVec4 slow   = m_is_dark ? ImVec4(1.0f, 0.55f, 0.22f, 1.0f) : ImVec4(0.90f, 0.40f, 0.0f, 1.0f);
+    const int    last   = int(rows.size()) - 1;
+    const float  step   = last > 0 ? slideable_region.GetHeight() / float(last) : slideable_region.GetHeight();
+    const float  thick  = step >= 3.0f ? std::min(step - 1.0f, 8.0f * m_scale) : std::max(step, row_height);
+    const float  shown_top    = get_pos_from_value(GetMinValue(), GetMaxValue(), GetHigherValue(), slideable_region) - 0.5f * step;
+    const float  shown_bottom = get_pos_from_value(GetMinValue(), GetMaxValue(), GetLowerValue(), slideable_region) + 0.5f * step;
+
+    ImDrawList* draw_list = ImGui::GetWindowDrawList();
+    for (int i = 0; i <= last; ++i) {
+        const float ratio    = std::min(rows[i] / reference, 1.0f);
+        const float center_y = last > 0 ? get_pos_from_value(0, last, i, slideable_region) : slideable_region.GetCenter().y;
+        const float slowness = m_layer_times.slowness(rows[i]);
+        ImVec4      color    = slowness < 0.5f ? ImLerp(fast, medium, 2.0f * slowness) : ImLerp(medium, slow, 2.0f * slowness - 1.0f);
+        color.w              = center_y >= shown_top && center_y <= shown_bottom ? 1.0f : 0.35f;
+        const float length   = std::max(1.0f, ratio * bars.GetWidth());
+        draw_list->AddRectFilled({ bars.Max.x - length, center_y - 0.5f * thick }, { bars.Max.x, center_y + 0.5f * thick }, ImGui::ColorConvertFloat4ToU32(color));
+    }
+}
+
 void IMSlider::draw_custom_label_block(const ImVec2 anchor, Type type)
 {
     wxString label;
@@ -908,11 +954,10 @@ void IMSlider::draw_tick_on_mouse_position(const ImRect& slideable_region) {
     ImGui::RenderFrame(tick_right.Min, tick_right.Max, tick_clr, false);
     
     // draw layer time
-    std::string label = get_label(tick, ltEstimatedTime);
-    show_tooltip(label);
+    show_tooltip(has_layer_times() ? get_layer_tooltip(tick) : get_label(tick, ltEstimatedTime));
 }
 
-bool IMSlider::vertical_slider(const char* str_id, int* higher_value, int* lower_value, std::string& higher_label, std::string& lower_label,int v_min, int v_max, const ImVec2& size, SelectedSlider& selection, bool one_layer_flag, float scale)
+bool IMSlider::vertical_slider(const char* str_id, int* higher_value, int* lower_value, const std::vector<std::string>& higher_label, const std::vector<std::string>& lower_label, int v_min, int v_max, const ImVec2& size, SelectedSlider& selection, bool one_layer_flag, float scale)
 {
     ImGuiWindow* window = ImGui::GetCurrentWindow();
     if (window->SkipItems)
@@ -932,8 +977,7 @@ bool IMSlider::vertical_slider(const char* str_id, int* higher_value, int* lower
     const float  line_width          = 1.0f * m_scale;
     const float  line_length         = 12.0f * m_scale;
 
-    const ImVec2 text_padding        = ImVec2(5.0f, 2.0f) * m_scale;
-    ImVec2 text_size;
+    const ImVec2 text_padding        = ImVec2(9.0f, 2.0f) * m_scale;
 
     const ImU32 white_bg = m_is_dark ? BACKGROUND_COLOR_DARK : BACKGROUND_COLOR_LIGHT;
     const ImU32 handle_clr = BRAND_COLOR;
@@ -960,8 +1004,11 @@ bool IMSlider::vertical_slider(const char* str_id, int* higher_value, int* lower
     const float mid_x = groove.GetCenter().x;
     // ORCA: tune label box width to fit the slider window without overlapping the groove.
     const float label_width_margin = 10.0f * m_scale;
-    const float max_label_width = std::max(0.0f,
-        groove.Min.x - draw_region.Min.x - label_width_margin * 2.0f - text_padding.x * 2.0f);
+    // The bars are next to the tick marks, and the labels next to the bars.
+    const float  bars_right = mid_x - 28.0f * m_scale;
+    const ImRect bars(ImVec2(bars_right - LAYER_BARS_WIDTH * m_scale, groove.Min.y), ImVec2(bars_right, groove.Max.y));
+    const float  label_right = shows_layer_bars() ? bars.Min.x - label_width_margin : mid_x - handle_radius - label_width_margin;
+    const float  max_label_width = std::max(0.0f, label_right - draw_region.Min.x - label_width_margin - text_padding.x * 2.0f);
 
     // Processing interacting
     // set scrollable region
@@ -989,35 +1036,55 @@ bool IMSlider::vertical_slider(const char* str_id, int* higher_value, int* lower
     // Label hit testing enables delta-based label drag without jumping to the mouse position.
     SelectedSlider hovered_label = ssUndef;
     const bool menu_open = ImGui::IsPopupOpen("slider_add_menu_popup") || ImGui::IsPopupOpen("slider_edit_menu_popup");
-    const ImVec2 higher_text_content_size = ImGui::CalcTextSize(into_u8(higher_label).c_str());
-    const ImVec2 lower_text_content_size = one_layer_flag ? ImVec2() : ImGui::CalcTextSize(into_u8(lower_label).c_str());
+    auto label_size = [](const std::vector<std::string>& lines) {
+        float width = 0.0f;
+        for (const std::string& line : lines)
+            width = std::max(width, ImGui::CalcTextSize(line.c_str()).x);
+        return ImVec2(width, ImGui::GetTextLineHeight() * float(lines.size()));
+    };
+    const ImVec2 higher_text_content_size = label_size(higher_label);
+    const ImVec2 lower_text_content_size = one_layer_flag ? ImVec2() : label_size(lower_label);
+    const float  label_width = std::min(max_label_width, std::max({ higher_text_content_size.x, lower_text_content_size.x, 60.0f * m_scale })) + text_padding.x * 2.0f;
     auto label_hit = [&](const ImRect& label_rect, SelectedSlider selection_value) {
         if (!label_rect.Contains(context.IO.MousePos))
             return;
         hovered_label = selection_value;
     };
-    auto range_label_rect = [&](const ImRect& handle, const ImVec2& content_size, bool top_label) {
-        const ImVec2 text_size = ImVec2(max_label_width, content_size.y) + text_padding * 2.0f;
-        const ImVec2 text_start = ImVec2(handle.Min.x - text_size.x - label_width_margin,
-            top_label ? handle.GetCenter().y - text_size.y : handle.GetCenter().y);
-        return ImRect(text_start, text_start + text_size + ImVec2(label_width_margin, 0.0f));
+    // The upper label is above its handle and the lower one below it. Near the top both move down to stay in the window.
+    auto label_rect_at = [&](float top, const ImVec2& content_size) {
+        const ImVec2 text_start = ImVec2(label_right - label_width, std::max(top, draw_region.Min.y));
+        return ImRect(text_start, text_start + ImVec2(label_width, content_size.y + text_padding.y * 2.0f));
+    };
+    auto higher_label_rect = [&](const ImRect& handle) {
+        return label_rect_at(handle.GetCenter().y - higher_text_content_size.y - text_padding.y * 2.0f, higher_text_content_size);
+    };
+    auto lower_label_rect = [&](const ImRect& handle, const ImRect& higher) {
+        return label_rect_at(std::max(handle.GetCenter().y, higher_label_rect(higher).Max.y), lower_text_content_size);
     };
     auto one_layer_label_rect = [&](const ImRect& handle) {
-        const ImVec2 text_size = ImVec2(max_label_width, higher_text_content_size.y) + text_padding * 2.0f;
-        const ImVec2 text_start = ImVec2(handle.Min.x - text_size.x - label_width_margin,
-            handle.GetCenter().y - 0.5f * text_size.y);
-        return ImRect(text_start, text_start + text_size);
+        return label_rect_at(handle.GetCenter().y - 0.5f * higher_text_content_size.y - text_padding.y, higher_text_content_size);
     };
-    auto draw_label = [&](const ImRect& rect, const ImVec2& content_size, const std::string& label, bool hovered, bool active) {
+    const size_t time_lines = !has_layer_times() ? 0 : m_compact ? 1 : 2; // of the label at the upper handle
+    const ImU32 label_text_clr = m_is_dark ? IM_COL32(255, 255, 255, 255) : IM_COL32(38, 46, 48, 255);
+    auto draw_label = [&](const ImRect& rect, const std::vector<std::string>& lines, size_t time_lines, bool hovered, bool active) {
         const float rounding = 5.0f * m_scale;
         const ImU32 bg_clr = active ? label_bg_active_clr : label_bg_clr;
         const ImVec2 shadow_offset = ImVec2(2.0f, 2.0f) * m_scale;
         window->DrawList->AddRectFilled(rect.Min + shadow_offset, rect.Max + shadow_offset, label_shadow_clr, rounding);
         ImGui::RenderFrame(rect.Min, rect.Max, bg_clr, false, rounding);
         window->DrawList->AddRect(rect.Min, rect.Max, hovered ? handle_clr : label_border_clr, rounding, 0, hovered ? 1.5f * m_scale : 1.0f * m_scale);
-        const ImVec2 rect_size = rect.GetSize();
-        ImGui::RenderText(rect.Min + ImVec2((rect_size.x - content_size.x) * 0.5f,
-            (rect_size.y - content_size.y) * 0.5f), label.c_str());
+        // Clock time and time left first, in the text colour, then the layer and its height in the slider colour.
+        ImGuiWrapper& imgui = *wxGetApp().imgui();
+        float         y     = rect.Min.y + text_padding.y;
+        for (size_t i = 0; i < lines.size(); ++i) {
+            const bool bold = i == 0 && time_lines > 0 && imgui.push_bold_font();
+            const float width = ImGui::CalcTextSize(lines[i].c_str()).x;
+            const ImU32 color = i < time_lines ? label_text_clr : ImGui::GetColorU32(ImGuiCol_Text);
+            window->DrawList->AddText(ImVec2(rect.Min.x + 0.5f * (rect.GetWidth() - width), y), color, lines[i].c_str());
+            if (bold)
+                imgui.pop_bold_font();
+            y += ImGui::GetTextLineHeight();
+        }
     };
     auto draw_handle = [&](const ImVec2& center) {
         window->DrawList->AddCircleFilled(center, handle_radius, handle_border_clr);
@@ -1035,15 +1102,15 @@ bool IMSlider::vertical_slider(const char* str_id, int* higher_value, int* lower
     // or the mouse was pressed elsewhere and then dragged over them.
     if (!menu_open && (!context.IO.MouseDown[0] || context.IO.MouseClicked[0])) {
         if (!one_layer_flag) {
-            label_hit(range_label_rect(higher_handle, higher_text_content_size, true), ssHigher);
-            label_hit(range_label_rect(lower_handle, lower_text_content_size, false), ssLower);
+            label_hit(higher_label_rect(higher_handle), ssHigher);
+            label_hit(lower_label_rect(lower_handle, higher_handle), ssLower);
         } else {
             label_hit(one_layer_label_rect(one_handle), ssHigher);
         }
     }
 
     // set mouse active region
-    const ImRect slider_active_region = ImRect(ImVec2(draw_region.Min.x + 35.0f * m_scale, draw_region.Min.y), draw_region.Max);
+    const ImRect slider_active_region = ImRect(ImVec2(shows_layer_bars() ? bars.Min.x : label_right, draw_region.Min.y), draw_region.Max);
     bool slider_hovered = !menu_open && ImGui::ItemHoverable(slider_active_region, id) && !ImGui::ItemHoverable(m_tick_rect, id) && hovered_label == ssUndef;
     struct LabelDragState
     {
@@ -1158,6 +1225,9 @@ bool IMSlider::vertical_slider(const char* str_id, int* higher_value, int* lower
             context.IO.MouseClicked[0]))
             m_show_menu = false;
 
+        if (shows_layer_bars())
+            draw_layer_bars(bars, h_selected ? higher_slideable_region : lower_slideable_region);
+
         // draw ticks
         draw_ticks(h_selected ? higher_slideable_region : lower_slideable_region);
         // draw colored band
@@ -1177,18 +1247,12 @@ bool IMSlider::vertical_slider(const char* str_id, int* higher_value, int* lower
 
         // ORCA: render fixed-width label boxes
         // draw higher label
-        text_size = ImVec2(max_label_width, higher_text_content_size.y) + text_padding * 2;
-        ImVec2 text_start = ImVec2(higher_handle.Min.x - text_size.x - label_width_margin, higher_handle_center.y - text_size.y);
-        ImRect text_rect(text_start, text_start + text_size);
         const bool higher_label_active = active_label == ssHigher;
-        draw_label(text_rect, higher_text_content_size, higher_label,
+        draw_label(higher_label_rect(higher_handle), higher_label, time_lines,
             hovered_label == ssHigher || higher_label_active, higher_label_active);
         // draw lower label
-        text_size = ImVec2(max_label_width, lower_text_content_size.y) + text_padding * 2;
-        text_start        = ImVec2(lower_handle.Min.x - text_size.x - label_width_margin, lower_handle_center.y);
-        text_rect = ImRect(text_start, text_start + text_size);
         const bool lower_label_active = active_label == ssLower;
-        draw_label(text_rect, lower_text_content_size, lower_label,
+        draw_label(lower_label_rect(lower_handle, higher_handle), lower_label, 0,
             hovered_label == ssLower || lower_label_active, lower_label_active);
         
         // draw mouse position
@@ -1225,6 +1289,9 @@ bool IMSlider::vertical_slider(const char* str_id, int* higher_value, int* lower
             context.IO.MouseClicked[0]))
             m_show_menu = false;
 
+        if (shows_layer_bars())
+            draw_layer_bars(bars, one_slideable_region);
+
         // draw ticks
         draw_ticks(one_slideable_region);
         // draw colored band
@@ -1234,11 +1301,8 @@ bool IMSlider::vertical_slider(const char* str_id, int* higher_value, int* lower
         draw_active_handle(handle_center);
 
         // draw label
-        text_size = ImVec2(max_label_width, higher_text_content_size.y) + text_padding * 2;
-        ImVec2 text_start = ImVec2(one_handle.Min.x - text_size.x - label_width_margin, handle_center.y - 0.5 * text_size.y);
-        ImRect text_rect = ImRect(text_start, text_start + text_size);
         const bool label_active = context.ActiveId == id && context.IO.MouseDown[0];
-        draw_label(text_rect, higher_text_content_size, higher_label, hovered_label == ssHigher || label_active, label_active);
+        draw_label(one_layer_label_rect(one_handle), higher_label, time_lines, hovered_label == ssHigher || label_active, label_active);
         
         // draw mouse position
         if (slider_hovered && !context.IO.MouseDown[0]) {
@@ -1287,14 +1351,16 @@ bool IMSlider::render(int canvas_width, int canvas_height)
         }
         imgui.end();
     } else {
-        ImVec2 size = ImVec2(VERTICAL_SLIDER_WINDOW_WIDTH * m_scale, 0.8f * canvas_height);
+        const float window_width = vertical_slider_window_width(float(canvas_width), m_scale);
+        m_compact                = window_width < VERTICAL_SLIDER_WINDOW_WIDTH;
+        ImVec2 size = ImVec2(window_width * m_scale, 0.8f * canvas_height);
         imgui.set_next_window_pos(canvas_width, 0.5f * static_cast<float>(canvas_height), ImGuiCond_Always, 1.0f, 0.5f);
         imgui.begin(std::string("laysers_slider"), windows_flag);
 
         int higher_value = GetHigherValue();
         int lower_value = GetLowerValue();
-        std::string higher_label = get_label(m_higher_value);
-        std::string lower_label  = get_label(m_lower_value);
+        const std::vector<std::string> higher_label = has_layer_times() ? get_time_label(m_higher_value) : get_layer_label(m_higher_value);
+        const std::vector<std::string> lower_label  = get_layer_label(m_lower_value);
         int temp_higher_value    = higher_value;
         int temp_lower_value     = lower_value;
         if (vertical_slider("laysers_slider", &higher_value, &lower_value, higher_label, lower_label, GetMinValue(), GetMaxValue(),
@@ -1780,6 +1846,49 @@ std::string IMSlider::get_label(int tick, LabelType label_type)
     }
 
     return "";
+}
+
+std::vector<std::string> IMSlider::get_layer_label(int tick)
+{
+    std::vector<std::string> lines;
+    boost::split(lines, get_label(tick), boost::is_any_of("\n"));
+    for (std::string& line : lines)
+        boost::trim(line);
+    return lines;
+}
+
+std::vector<std::string> IMSlider::get_time_label(int tick)
+{
+    std::vector<std::string> lines = get_layer_label(tick);
+    if (tick < 0 || size_t(tick) >= m_layer_times.size())
+        return lines;
+    const double                remaining = m_layer_times.remaining_after(tick);
+    const PrintTime::FinishTime finish    = wxGetApp().plater()->print_finish(m_layer_times.total());
+    if (!m_compact)
+        lines.insert(lines.begin(), remaining_text(remaining, true));
+    lines.insert(lines.begin(), clock_text(PrintTime::layer_finish(finish.finish, remaining)));
+    return lines;
+}
+
+std::string IMSlider::get_layer_tooltip(int tick)
+{
+    if (tick < 0 || size_t(tick) >= m_layer_times.size())
+        return {};
+    const auto seconds_text = [](double seconds) { return short_time(get_time_dhms(float(seconds))); };
+
+    const std::vector<std::string> layer     = get_layer_label(tick);
+    const double                   remaining = m_layer_times.remaining_after(tick);
+    const PrintTime::FinishTime    finish    = wxGetApp().plater()->print_finish(m_layer_times.total());
+    // TRN %1% is the number of a layer, %2% its height in mm.
+    std::string text = format(_u8L("Layer %1%, %2% mm"), layer.front(), layer.back());
+    // TRN How long the printer takes for one layer. %1% is a duration.
+    text += "\n" + format(_u8L("This layer: %1%"), seconds_text(m_layer_times.layer(tick)));
+    // TRN How long the printer has been printing when a layer is done. %1% is a duration.
+    text += "\n" + format(_u8L("Printed so far: %1%"), seconds_text(m_layer_times.elapsed_after(tick)));
+    if (remaining < PrintTime::MIN_REMAINING_SECONDS)
+        return text + "\n" + finish_text(finish);
+    // TRN When a layer is done. %1% is a time of day, %2% the time left after it, for example "27 min left".
+    return text + "\n" + format(_u8L("Ready at %1%, %2%"), clock_text(PrintTime::layer_finish(finish.finish, remaining)), remaining_text(remaining));
 }
 
 double IMSlider::get_double_value(const SelectedSlider &selection)

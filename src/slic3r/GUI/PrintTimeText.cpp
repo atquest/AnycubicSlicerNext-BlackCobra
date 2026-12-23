@@ -63,6 +63,20 @@ std::string finish_text(const PrintTime::FinishTime& finish)
     return format(_u8L("done on %1% at %2%"), date_time_text(finish.finish, "%a %d %b"), clock);
 }
 
+std::string remaining_text(double seconds, bool short_text)
+{
+    if (seconds < PrintTime::MIN_REMAINING_SECONDS)
+        // TRN Shown instead of the time left, at the last layers of a print.
+        return _u8L_CONTEXT("done", "Time left");
+    if (short_text && PrintTime::round_to_minutes(seconds).days > 0) {
+        const PrintTime::Duration duration = PrintTime::round_to_minutes(std::round(seconds / 3600.) * 3600.);
+        // TRN Time until the print is finished, in days and hours, for example "1 d 4 h left".
+        return format(_u8L("%1% d %2% h left"), duration.days, duration.hours);
+    }
+    // TRN Time until the print is finished. %1% is a duration, for example "2 h 05 min".
+    return format(_u8L("%1% left"), duration_text(seconds));
+}
+
 std::string delta_text(double seconds)
 {
     if (std::abs(seconds) < SAME_TIME_SECONDS)
