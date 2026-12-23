@@ -1,6 +1,7 @@
 #include "ImGuiWrapper.hpp"
 
 #include <algorithm>
+#include <cfloat>
 #include <cstdint>
 #include <cassert>
 #include <cstdio>
@@ -506,7 +507,9 @@ bool ImGuiWrapper::update_mouse_data(wxMouseEvent& evt)
     }
 
     ImGuiIO& io = ImGui::GetIO();
-    io.MousePos = ImVec2((float)evt.GetX(), (float)evt.GetY());
+    // Once the pointer has left, nothing may stay hovered. A drag goes on outside the canvas.
+    const bool gone = evt.Leaving() && !evt.LeftIsDown() && !evt.RightIsDown() && !evt.MiddleIsDown();
+    io.MousePos = gone ? ImVec2(-FLT_MAX, -FLT_MAX) : ImVec2((float)evt.GetX(), (float)evt.GetY());
     io.MouseDown[0] = evt.LeftIsDown();
     io.MouseDown[1] = evt.RightIsDown();
     io.MouseDown[2] = evt.MiddleIsDown();

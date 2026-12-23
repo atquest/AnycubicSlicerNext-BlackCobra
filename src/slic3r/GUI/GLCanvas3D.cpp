@@ -152,6 +152,7 @@
 #include <iostream>
 #include <float.h>
 #include <algorithm>
+#include <cfloat>
 #include <cmath>
 #include <set>
 
@@ -3921,6 +3922,9 @@ void GLCanvas3D::load_sla_preview()
 void GLCanvas3D::bind_event_handlers()
 {
     if (m_canvas != nullptr) {
+        // The canvases share one ImGui context. Where the pointer was on the previous one says nothing about this one.
+        if (ImGui::GetCurrentContext() != nullptr)
+            ImGui::GetIO().MousePos = ImVec2(-FLT_MAX, -FLT_MAX);
         m_canvas->Bind(wxEVT_SIZE, &GLCanvas3D::on_size, this);
         m_canvas->Bind(wxEVT_IDLE, &GLCanvas3D::on_idle, this);
         m_canvas->Bind(wxEVT_CHAR, &GLCanvas3D::on_char, this);

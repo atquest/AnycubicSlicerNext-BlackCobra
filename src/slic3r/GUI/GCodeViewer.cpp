@@ -1031,7 +1031,8 @@ void GCodeViewer::SequentialView::GCodeWindow::render(float top, float bottom, f
                 max_text_width = w;
         }
 
-        required_width = id_width + max_text_width;
+        // Lose the end of long lines rather than the line numbers when there is little room.
+        required_width = std::min(id_width + max_text_width, right);
     }
 
     ImGuiWrapper& imgui = *wxGetApp().imgui();
