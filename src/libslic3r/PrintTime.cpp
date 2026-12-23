@@ -227,6 +227,57 @@ void SliceHistory::forget(int print_index) { m_plates.erase(print_index); }
 
 void SliceHistory::clear() { m_plates.clear(); }
 
+LayerTimes::LayerTimes(std::vector<float> layer_seconds, double total_seconds)
+    : m_seconds(std::move(layer_seconds)), m_remaining(m_seconds.size(), 0.), m_total(total_seconds)
+{
+    if (m_seconds.empty())
+        return;
+    for (std::size_t i = m_seconds.size() - 1; i > 0; --i)
+        m_remaining[i - 1] = m_remaining[i] + m_seconds[i];
+    m_reference = m_seconds.size() == 1 ? m_seconds.front() : *std::max_element(m_seconds.begin() + 1, m_seconds.end());
+
+    std::vector<float> sorted = m_seconds;
+    const auto         middle = sorted.begin() + sorted.size() / 2;
+    std::nth_element(sorted.begin(), middle, sorted.end());
+    m_median = *middle;
+}
+
+float LayerTimes::slowness(float layer_seconds) const
+{
+    if (m_seconds.empty() || layer_seconds <= m_median)
+        return 0.f;
+    return layer_seconds >= 3.f * m_median ? 1.f : (layer_seconds / m_median - 1.f) / 2.f;
+}
+
+std::vector<float> LayerTimes::slowest_per_row(std::size_t rows) const
+{
+    if (rows == 0 || m_seconds.size() <= rows)
+        return rows == 0 ? std::vector<float>() : m_seconds;
+    std::vector<float> slowest(rows, 0.f);
+    const std::size_t  last_layer = m_seconds.size() - 1;
+    for (std::size_t i = 0; i <= last_layer; ++i) {
+        // Rounded to the nearest row, which keeps a layer at the height where the slider shows it.
+        float& row = slowest[(i * (rows - 1) + last_layer / 2) / last_layer];
+        row        = std::max(row, m_seconds[i]);
+    }
+    return slowest;
+}
+
+std::time_t layer_finish(std::time_t print_finish, double remaining_seconds)
+{
+    if (remaining_seconds < MIN_REMAINING_SECONDS)
+        return print_finish;
+    const Duration remaining = round_to_minutes(remaining_seconds);
+    return print_finish - std::time_t(60 * (MINUTES_PER_DAY * remaining.days + MINUTES_PER_HOUR * remaining.hours + remaining.minutes));
+}
+
+bool starts_over(const std::vector<double>& layer_heights)
+{
+    constexpr double tolerance = 1e-3;
+    return layer_heights.size() > 1 && std::any_of(layer_heights.begin() + 1, layer_heights.end(),
+                                                   [&](double height) { return height < layer_heights.front() + tolerance; });
+}
+
 PlateState resolve_plate_state(bool slicing, bool valid, bool failed, bool has_previous)
 {
     if (slicing)
