@@ -443,6 +443,8 @@ set(lisbslic3r_sources
     ProjectTask.hpp
     QuadricEdgeCollapse.cpp
     QuadricEdgeCollapse.hpp
+    QuickSettings.cpp
+    QuickSettings.hpp
     Semver.cpp
     ShortEdgeCollapse.cpp
     ShortEdgeCollapse.hpp
