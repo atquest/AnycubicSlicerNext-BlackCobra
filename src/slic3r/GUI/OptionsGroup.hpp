@@ -178,6 +178,10 @@ public:
 
     std::function<void(const t_config_option_key& opt_key)> edit_custom_gcode { nullptr };
 
+    // For settings that can be added to the quick settings. Not set in groups without them.
+    std::function<bool(const std::string& key)> is_pinned { nullptr };
+    std::function<void(const std::string& key)> toggle_pin { nullptr };
+
     wxFont			sidetext_font {wxSystemSettings::GetFont(wxSYS_DEFAULT_GUI_FONT) };
     wxFont			label_font {wxSystemSettings::GetFont(wxSYS_DEFAULT_GUI_FONT) };
 	int				sidetext_width{ -1 };

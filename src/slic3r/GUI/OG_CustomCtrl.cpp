@@ -25,6 +25,7 @@
 #include "slic3r/GUI/Widgets/StateColor.hpp"
 #include "slic3r/GUI/GUI.hpp"
 #include "libslic3r/Config.hpp"
+#include "libslic3r/QuickSettings.hpp"
 #include <algorithm>
 #include <wx/utils.h>
 #include <boost/algorithm/string/split.hpp>
@@ -383,8 +384,21 @@ void OG_CustomCtrl::OnMotion(wxMouseEvent& event)
 
     bool suppress_hyperlinks = false;
 
+    wxCoord line_top = 0;
+    for (CtrlLine& line : ctrl_lines) {
+        line.is_hovered = line.is_visible && pos.y >= line_top && pos.y < line_top + line.height;
+        if (line.is_visible)
+            line_top += line.height;
+    }
+
     for (CtrlLine& line : ctrl_lines) {
         if (!line.is_visible) continue;
+        if (is_point_in_rect(pos, line.rect_pin)) {
+            // TRN "Quick" is the name of the view with the most used settings.
+            tooltip = line.is_pinned() ? _L("Remove from Quick") : _L("Pin to Quick");
+            line.is_focused = false;
+            break;
+        }
         line.is_focused = is_point_in_rect(pos, line.rect_label);
         if (line.is_focused) {
             if (!suppress_hyperlinks && !line.og_line.label_path.empty())
@@ -473,6 +487,11 @@ void OG_CustomCtrl::OnLeftDown(wxMouseEvent& event)
 
     for (const CtrlLine& line : ctrl_lines) {
         if (!line.is_visible) continue;
+        if (is_point_in_rect(pos, line.rect_pin)) {
+            line.toggle_pin();
+            Refresh();
+            return;
+        }
         if (line.launch_browser())
             return;
         size_t undo_icons_cnt = line.rects_undo_icon.size();
@@ -516,8 +535,10 @@ void OG_CustomCtrl::OnLeftDown(wxMouseEvent& event)
 
 void OG_CustomCtrl::OnLeaveWin(wxMouseEvent& event)
 {
-    for (CtrlLine& line : ctrl_lines)
+    for (CtrlLine& line : ctrl_lines) {
         line.is_focused = false;
+        line.is_hovered = false;
+    }
 
     // BBS: markdown tip
     MarkdownTip::ShowTip("", "", {});
@@ -646,6 +667,9 @@ void OG_CustomCtrl::msw_rescale()
     m_bmp_blinking_sz = create_scaled_bitmap("blank_16", this).GetSize();
     if (m_bmp_multi_extruder.bmp().IsOk())
         m_bmp_multi_extruder.msw_rescale();
+    for (ScalableBitmap* pin : {&m_bmp_pin, &m_bmp_pin_on})
+        if (pin->bmp().IsOk())
+            pin->msw_rescale();
 
     m_max_win_width = 0;
 
@@ -677,6 +701,9 @@ void OG_CustomCtrl::sys_color_changed()
 {
     if (m_bmp_multi_extruder.bmp().IsOk())
         m_bmp_multi_extruder.msw_rescale();
+    for (ScalableBitmap* pin : {&m_bmp_pin, &m_bmp_pin_on})
+        if (pin->bmp().IsOk())
+            pin->msw_rescale();
 }
 
 OG_CustomCtrl::CtrlLine::CtrlLine(  wxCoord         height,
@@ -695,6 +722,31 @@ OG_CustomCtrl::CtrlLine::CtrlLine(  wxCoord         height,
         rects_undo_icon.emplace_back(wxRect());
         rects_undo_to_sys_icon.emplace_back(wxRect());
     }
+}
+
+std::vector<std::string> OG_CustomCtrl::CtrlLine::pinnable_keys() const
+{
+    std::vector<std::string> keys;
+    if (ctrl->opt_group->is_pinned && !draw_just_act_buttons)
+        for (const Option& option : og_line.get_options())
+            if (QuickSettings::PinnedSettings::can_pin(option.opt.opt_key))
+                keys.push_back(option.opt.opt_key);
+    return keys;
+}
+
+bool OG_CustomCtrl::CtrlLine::is_pinned() const
+{
+    const std::vector<std::string> keys = pinnable_keys();
+    return std::any_of(keys.begin(), keys.end(), ctrl->opt_group->is_pinned);
+}
+
+// A line with several settings is one thing to the user, so they go together.
+void OG_CustomCtrl::CtrlLine::toggle_pin() const
+{
+    const bool pinned = is_pinned();
+    for (const std::string& key : pinnable_keys())
+        if (ctrl->opt_group->is_pinned(key) == pinned)
+            ctrl->opt_group->toggle_pin(key);
 }
 
 int OG_CustomCtrl::CtrlLine::get_max_win_width()
@@ -851,7 +903,18 @@ void OG_CustomCtrl::CtrlLine::render(wxDC& dc, wxCoord h_pos, wxCoord v_pos)
     if (ctrl->opt_group->draw_multi_extruder)
         for (const Option& opt : option_set)
             is_multi_extruder |= opt.opt_id.find_last_of('#') != std::string::npos;
-    if (is_multi_extruder) {
+    const bool pinned   = is_pinned();
+    const bool show_pin = pinned || (is_hovered && !pinnable_keys().empty());
+    rect_pin            = wxRect();
+    if (show_pin) {
+        ScalableBitmap& pin = pinned ? ctrl->m_bmp_pin_on : ctrl->m_bmp_pin;
+        if (!pin.bmp().IsOk())
+            pin = ScalableBitmap(ctrl, pinned ? "pin_on" : "pin", 14);
+        const wxSize pin_size = get_bitmap_size(pin.bmp());
+        const wxPoint pin_pos(std::max(0, h_pos - pin_size.GetWidth() - ctrl->m_h_gap), v_pos + (height - pin_size.GetHeight()) / 2);
+        dc.DrawBitmap(pin.bmp(), pin_pos, true);
+        rect_pin = wxRect(0, v_pos, pin_pos.x + pin_size.GetWidth(), height);
+    } else if (is_multi_extruder) {
         if (!ctrl->m_bmp_multi_extruder.bmp().IsOk())
             ctrl->m_bmp_multi_extruder = ScalableBitmap(ctrl, "multi_extruder");
         const wxBitmap& bmp    = ctrl->m_bmp_multi_extruder.bmp();

@@ -35,6 +35,8 @@
 #include "Widgets/Button.hpp"
 #include "Lazy.hpp"
 
+#include "libslic3r/QuickSettings.hpp"
+
 class ModeSwitchButton;
 class SwitchButton;
 class StaticBox;
@@ -43,6 +45,8 @@ namespace Slic3r {
 namespace GUI {
 
 ///////////////////////////////////////////////////////////////////////////
+
+class QuickSettingsPanel;
 
 class TipsDialog : public DPIDialog
 {
@@ -160,6 +164,19 @@ class ParamsPanel : public wxPanel
 
         void OnToggled(wxCommandEvent& event);
 
+        // The bar to choose between the quick settings and all settings, and the quick settings themselves.
+        wxPanel*            m_view_bar { nullptr };
+        SwitchButton*       m_view_switch { nullptr };
+        QuickSettingsPanel* m_quick_settings { nullptr };
+        QuickSettings::PinnedSettings m_pinned;
+        bool                m_quick_view { true };
+        bool                m_quick_refresh_pending { false };
+
+        void create_quick_settings();
+        bool quick_view_available() const;
+        void set_quick_view(bool quick);
+        void update_view();
+
 	public:
 		ParamsPanel( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 1800,1080 ), long style = wxTAB_TRAVERSAL, const wxString& type = wxEmptyString );
 		~ParamsPanel();
@@ -182,6 +199,13 @@ class ParamsPanel : public wxPanel
 
         void notify_object_config_changed();
         void switch_to_object_if_has_object_configs();
+
+        // Brings the quick settings up to date once the current event is handled.
+        void update_quick_settings();
+        // For a setting that has to be shown in the full list. Does not change what the user chose.
+        void show_all_settings();
+        bool is_setting_pinned(const std::string& key) const { return m_pinned.contains(key); }
+        void toggle_setting_pin(const std::string& key);
 
         StaticBox* get_top_panel() { return m_top_panel; }
 

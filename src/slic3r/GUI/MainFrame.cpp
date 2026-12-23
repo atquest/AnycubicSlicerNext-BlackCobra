@@ -2789,6 +2789,9 @@ void MainFrame::update_plate_time_status()
 {
     if (m_plate_time_status == nullptr || m_plater == nullptr)
         return;
+    // They show the values of the last slice of the current plate.
+    if (m_param_panel != nullptr)
+        m_param_panel->update_quick_settings();
 
     PartPlateList& plates = m_plater->get_partplate_list();
     const bool     all    = m_slice_select == eSliceAll;

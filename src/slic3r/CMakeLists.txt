@@ -489,6 +489,8 @@ set(SLIC3R_GUI_SOURCES
     GUI/PrintOptionsDialog.hpp
     GUI/PrintTimeText.cpp
     GUI/PrintTimeText.hpp
+    GUI/QuickSettingsPanel.cpp
+    GUI/QuickSettingsPanel.hpp
     GUI/PrivacyUpdateDialog.cpp
     GUI/PrivacyUpdateDialog.hpp
     GUI/ProgressStatusBar.cpp

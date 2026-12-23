@@ -2676,6 +2676,9 @@ void Tab::update_wiping_button_visibility() {
 
 void Tab::activate_option(const std::string& opt_key, const wxString& category)
 {
+    if (m_type == Preset::TYPE_PRINT)
+        m_parent->show_all_settings();
+
     wxString page_title = translate_category(category, m_type);
 
     auto cur_item = m_tabctrl->GetFirstVisibleItem();
@@ -3549,6 +3552,8 @@ void TabPrint::reload_config()
 {
     this->compatible_widget_reload(m_compatible_printers);
     Tab::reload_config();
+    if (m_type == Preset::TYPE_PRINT)
+        m_parent->update_quick_settings();
 }
 
 void TabPrint::update_description_lines()
@@ -3704,6 +3709,8 @@ void TabPrint::update()
 
         wxGetApp().mainframe->on_config_changed(m_config);
     }
+    if (m_type == Preset::TYPE_PRINT)
+        m_parent->update_quick_settings();
 }
 
 int TabPrint::extruder_variant_index(int extruder_id, NozzleVolumeType nozzle_type)
@@ -9261,11 +9268,20 @@ bool Tab::variant_switch_active() const
     return m_variant_combo && m_variant_combo->IsThisEnabled();
 }
 
+void Tab::set_page_list_shown(bool shown)
+{
+    if (m_page_list_shown == shown)
+        return;
+    m_page_list_shown = shown;
+    m_main_sizer->Show(m_tabctrl, shown);
+    update_variant_sizer_visibility();
+}
+
 void Tab::update_variant_sizer_visibility()
 {
     if (!m_variant_sizer)
         return;
-    const bool show = variant_switch_active() && m_active_page && !m_active_page->m_opt_id_map.empty();
+    const bool show = variant_switch_active() && m_page_list_shown && m_active_page && !m_active_page->m_opt_id_map.empty();
     m_main_sizer->Show(m_variant_sizer, show);
     if (m_extruder_sync) {
         m_extruder_sync->Show(show);
@@ -9731,6 +9747,11 @@ ConfigOptionsGroupShp Page::new_optgroup(const wxString &title, const wxString &
     optgroup->have_sys_config = [tab]() {
         return static_cast<Tab*>(tab)->m_presets->get_selected_preset_parent() != nullptr;
     };
+
+    if (static_cast<Tab*>(tab)->type() == Preset::TYPE_PRINT) {
+        optgroup->is_pinned  = [](const std::string& key) { return wxGetApp().params_panel()->is_setting_pinned(key); };
+        optgroup->toggle_pin = [](const std::string& key) { wxGetApp().params_panel()->toggle_setting_pin(key); };
+    }
 
     optgroup->rescale_extra_column_item = [](wxWindow* win) {
         auto *ctrl = dynamic_cast<wxStaticBitmap*>(win);

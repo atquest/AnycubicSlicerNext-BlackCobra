@@ -6,6 +6,7 @@
 #include <wx/dc.h>
 #include <wx/colour.h>
 #include <cstddef>
+#include <string>
 #include <vector>
 #include <wx/event.h>
 #include <wx/sizer.h>
@@ -57,6 +58,10 @@ class OG_CustomCtrl :public wxPanel
 
     ScalableBitmap m_bmp_multi_extruder; // ORCA multi extruder icon drawn on left margin for variant options
 
+    // Shown in the same margin, on the line under the pointer and on lines with a setting pinned to the quick settings.
+    ScalableBitmap m_bmp_pin;
+    ScalableBitmap m_bmp_pin_on;
+
     int     m_max_win_width{0};
 
     struct CtrlLine {
@@ -69,6 +74,7 @@ class OG_CustomCtrl :public wxPanel
         bool draw_mode_bitmap       { true };
         bool is_visible             { true };
         bool is_focused             { false };
+        bool is_hovered             { false };
 
         CtrlLine(   wxCoord         height,
                     OG_CustomCtrl*  ctrl,
@@ -91,11 +97,15 @@ class OG_CustomCtrl :public wxPanel
         wxCoord draw_edit_bmp(wxDC& dc, wxPoint pos, const wxBitmap& bmp_edit);
         bool    launch_browser() const;
         bool    is_separator() const { return og_line.is_separator(); }
+        std::vector<std::string> pinnable_keys() const;
+        bool    is_pinned() const;
+        void    toggle_pin() const;
 
         std::vector<wxRect> rects_undo_icon;
         std::vector<wxRect> rects_undo_to_sys_icon;
         std::vector<wxRect> rects_edit_icon;
         wxRect              rect_label;
+        wxRect              rect_pin;
     };
 
     std::vector<CtrlLine> ctrl_lines;

@@ -7,6 +7,9 @@
 #include "libslic3r/PresetBundle.hpp"
 #include "libslic3r/Preset.hpp"
 #include "ParamsPanel.hpp"
+#include "QuickSettingsPanel.hpp"
+#include "libslic3r/AppConfig.hpp"
+#include "libslic3r/QuickSettings.hpp"
 #include "Tab.hpp"
 #include "MainFrame.hpp"
 #include "GUI_App.hpp"
@@ -329,6 +332,9 @@ ParamsPanel::ParamsPanel( wxWindow* parent, wxWindowID id, const wxPoint& pos, c
     //m_export_to_file = new Button( this, _L("Export To File"), "");
     //m_import_from_file = new Button( this, _L("Import From File") );
 
+    if (m_top_panel)
+        create_quick_settings();
+
     // Initialize the page.
 #if __WXOSX__
     auto page_parent = m_tmp_panel;
@@ -452,6 +458,9 @@ void ParamsPanel::create_layout()
         //m_left_sizer->Add( m_top_panel, 0, wxEXPAND );
     }
 
+    if (m_view_bar)
+        m_left_sizer->Add(m_view_bar, 0, wxEXPAND);
+
     if (m_tab_print) {
         //m_print_sizer = new wxBoxSizer( wxHORIZONTAL );
         //m_print_sizer->Add( m_tab_print, 1, wxEXPAND | wxALL, 5 );
@@ -507,6 +516,8 @@ void ParamsPanel::create_layout()
     //m_top_sizer->Add( m_right_sizer, 1, wxEXPAND, 5 );
     // BBS: new layout
     m_left_sizer->AddSpacer(6 * em_unit(this) / 10);
+    if (m_quick_settings)
+        m_left_sizer->Add(m_quick_settings, 1, wxEXPAND);
 #if __WXOSX__
     m_left_sizer->Add(m_tmp_panel, 1, wxEXPAND | wxALL, 0);
     m_tmp_panel->GetSizer()->Add( m_page_view, 1, wxEXPAND );
@@ -523,6 +534,9 @@ void ParamsPanel::rebuild_panels()
     refresh_tabs();
     free_sizers();
     create_layout();
+    if (m_quick_settings)
+        m_quick_settings->set_tab(dynamic_cast<Tab*>(m_tab_print));
+    update_view();
 }
 
 void ParamsPanel::refresh_tabs()
@@ -632,6 +646,7 @@ void ParamsPanel::set_active_tab(wxPanel* tab)
         }
         Show(cur_tab != nullptr);
         wxGetApp().sidebar().show_object_list(m_mode_region->GetValue());
+        update_view();
         if (m_current_tab == cur_tab)
             return;
         if (cur_tab)
@@ -658,6 +673,7 @@ void ParamsPanel::set_active_tab(wxPanel* tab)
         t.second->Show(tab == t.first);
         //m_left_sizer->GetItem(t)->SetProportion(tab == t ? 1 : 0);
     }
+    update_view();
     m_left_sizer->Layout();
     if (auto dialog = dynamic_cast<wxDialog*>(GetParent())) {
         wxString title = cur_tab->type() == Preset::TYPE_FILAMENT ? _L("Material settings") : _L("Printer settings");
@@ -707,7 +723,7 @@ void ParamsPanel::update_mode()
     auto sync_mode_icon = [&](ScalableButton* mode_icon) {
         if (mode_icon == nullptr)
             return;
-        mode_icon->Show(app_mode != comDevelop);
+        mode_icon->Show(app_mode != comDevelop && !(mode_icon == m_mode_icon && m_quick_view && quick_view_available()));
     };
     sync_mode_icon(m_mode_icon);
     sync_mode_icon(m_current_tab ? dynamic_cast<Tab*>(m_current_tab)->m_mode_icon : nullptr);
@@ -730,11 +746,112 @@ void ParamsPanel::msw_rescale()
     {
         m_mode_view->Rescale();
     }
+    if (m_view_switch) m_view_switch->Rescale();
+    if (m_quick_settings) m_quick_settings->rebuild();
     for (auto tab : {m_tab_print, m_tab_print_plate, m_tab_print_object, m_tab_print_part, m_tab_print_layer, m_tab_filament, m_tab_printer}) {
         if (tab) dynamic_cast<Tab*>(tab)->msw_rescale();
     }
     //((Button*)m_export_to_file)->Rescale();
     //((Button*)m_import_from_file)->Rescale();
+}
+
+// Kept out of the project and the presets: it is about this window, not about a print.
+static const std::string QUICK_SECTION = "quick_settings";
+
+void ParamsPanel::create_quick_settings()
+{
+    m_quick_view = wxGetApp().app_config->get(QUICK_SECTION, "view") != "all";
+    m_pinned     = QuickSettings::PinnedSettings::parse(wxGetApp().app_config->get(QUICK_SECTION, "pinned"));
+
+    m_view_bar = new wxPanel(this);
+    m_view_bar->SetBackgroundColour(*wxWHITE);
+    auto* label = new Label(m_view_bar, ::Label::Body_14, _L("Settings"));
+    m_view_switch = new SwitchButton(m_view_bar);
+    m_view_switch->SetMaxSize({em_unit(this) * 12, -1});
+    // TRN The two views of the process settings: the ones used most, and the full list.
+    m_view_switch->SetLabels(_L_CONTEXT("Quick", "Settings view"), _L_CONTEXT("All", "Settings view"));
+    m_view_switch->SetValue(!m_quick_view);
+    m_view_switch->Bind(wxEVT_TOGGLEBUTTON, [this](wxCommandEvent& event) {
+        event.Skip();
+        const bool quick = !m_view_switch->GetValue();
+        wxGetApp().app_config->set(QUICK_SECTION, "view", quick ? "quick" : "all");
+        set_quick_view(quick);
+    });
+
+    auto* sizer = new wxBoxSizer(wxHORIZONTAL);
+    sizer->Add(label, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(SidebarProps::ContentMargin()));
+    sizer->Add(m_view_switch, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(SidebarProps::WideSpacing()));
+    sizer->SetMinSize(-1, FromDIP(34));
+    m_view_bar->SetSizer(sizer);
+
+    m_quick_settings = new QuickSettingsPanel(this, [this](const std::string& key) { toggle_setting_pin(key); });
+    m_quick_settings->set_pins(m_pinned);
+}
+
+bool ParamsPanel::quick_view_available() const
+{
+    const auto* tab = dynamic_cast<const Tab*>(m_tab_print);
+    return m_quick_settings != nullptr && tab != nullptr && tab->type() == Preset::TYPE_PRINT && !m_mode_region->GetValue();
+}
+
+void ParamsPanel::set_quick_view(bool quick)
+{
+    m_quick_view = quick;
+    m_view_switch->SetValue(!quick);
+    if (!quick)
+        // The fields of the full list were left behind while the values changed here.
+        if (auto* tab = dynamic_cast<Tab*>(m_tab_print))
+            tab->reload_config();
+    update_view();
+}
+
+void ParamsPanel::update_view()
+{
+    if (m_quick_settings == nullptr || m_left_sizer == nullptr)
+        return;
+    wxWindowUpdateLocker locker(this);
+    const bool available = quick_view_available();
+    const bool quick     = available && m_quick_view;
+    m_view_bar->Show(available);
+#if __WXOSX__
+    m_tmp_panel->Show(!quick);
+#endif
+    m_page_view->Show(!quick);
+    m_quick_settings->Show(quick);
+    if (auto* tab = dynamic_cast<Tab*>(m_tab_print))
+        tab->set_page_list_shown(!quick);
+    m_mode_view->Show(!quick);
+    m_mode_icon->Show(!quick && wxGetApp().get_mode() != comDevelop);
+    m_top_panel->Layout();
+    if (quick)
+        m_quick_settings->refresh_values();
+    Layout();
+}
+
+void ParamsPanel::update_quick_settings()
+{
+    if (m_quick_settings == nullptr || !m_quick_settings->IsShown() || m_quick_refresh_pending)
+        return;
+    m_quick_refresh_pending = true;
+    CallAfter([this] {
+        m_quick_refresh_pending = false;
+        if (m_quick_settings->IsShown())
+            m_quick_settings->refresh_values();
+    });
+}
+
+void ParamsPanel::show_all_settings()
+{
+    if (m_quick_view && quick_view_available())
+        set_quick_view(false);
+}
+
+void ParamsPanel::toggle_setting_pin(const std::string& key)
+{
+    m_pinned.toggle(key);
+    wxGetApp().app_config->set(QUICK_SECTION, "pinned", m_pinned.serialize());
+    m_quick_settings->set_pins(m_pinned);
+    update_quick_settings();
 }
 
 void ParamsPanel::switch_to_global()

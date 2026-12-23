@@ -282,6 +282,7 @@ protected:
     int                 m_em_unit;
     // To avoid actions with no-completed Tab
     bool                m_completed { false };
+    bool                m_page_list_shown { true };
     ConfigOptionMode    m_mode = comAdvanced; // to correct first Tab update_visibility() set mode to Advanced
 
 	struct Highlighter
@@ -400,6 +401,8 @@ public:
     bool        is_printer_extruder_page(const Page* page) const { return m_type == Preset::TYPE_PRINTER && page && page->title() == "Extruder"; }
     // Shows the variant switch row on pages with options that follow it.
     void        update_variant_sizer_visibility();
+    // The list of setting pages and the extruder choice that goes with them. Hidden while the quick settings are shown.
+    void        set_page_list_shown(bool shown);
     void        update_all_extruder_options_status();
     void        check_extruder_options_status(int index, bool &sys_extruder, bool &modified_extruder, const std::vector<PageShp>& pages_to_check);
 
