@@ -10438,6 +10438,7 @@ void GLCanvas3D::_render_main_toolbar()
 
 // The scrollbar of the plate toolbars of Preview and Prepare, in units of the toolbar scale.
 static constexpr float PLATE_TOOLBAR_SCROLLBAR = 14.f;
+static constexpr float PLATE_TOOLBAR_RIGHT     = 135.f; // right edge without a scrollbar, with a small gap
 
 // Pushes 4 colors and 1 style var.
 static void push_plate_toolbar_scrollbar_style(bool is_dark, float scrollbar_size)
@@ -10576,7 +10577,14 @@ void GLCanvas3D::_render_imgui_select_plate_toolbar()
     float margin_size = 4.0f * f_scale;
     float button_margin = frame_padding;
 
-    const float y_offset = is_collapse_toolbar_on_left() ? (get_collapse_toolbar_height() + 5) : 0;
+    float y_offset = is_collapse_toolbar_on_left() ? (get_collapse_toolbar_height() + 5) : 0;
+    // On a narrow canvas the time panel needs the room of the thumbnails. They move below it, and a single plate needs none.
+    const float time_panel_bottom = m_render_preview ? m_gcode_viewer.time_panel_bottom_left_of(PLATE_TOOLBAR_RIGHT * f_scale) : 0.0f;
+    if (time_panel_bottom > 0.0f) {
+        if (m_sel_plate_toolbar.m_items.size() == 1)
+            return;
+        y_offset = std::max(y_offset, time_panel_bottom);
+    }
     // Make sure the window does not overlap the 3d navigator
     auto window_height_max = canvas_h - y_offset;
     if (wxGetApp().show_3d_navigator()) {

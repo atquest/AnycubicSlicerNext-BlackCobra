@@ -353,6 +353,7 @@ private:
     float m_legend_height;
     float m_legend_width{ 0.0f }; // of the last frame, the time panel above the legend follows it
     float m_time_panel_height{ 0.0f };
+    float m_time_panel_left{ 0.0f };
     TimePanel m_time_panel;
     PrintEstimatedStatistics m_print_statistics;
     std::array<float, 2> m_detected_point_sizes = { 0.0f, 0.0f };
@@ -517,6 +518,8 @@ public:
     void set_layers_z_range(const std::array<unsigned int, 2>& layers_z_range);
 
     bool is_legend_shown() const { return m_legend_visible && m_legend_enabled; }
+    // Lower edge of the time panel when that reaches left of the given position, otherwise 0. As drawn in the last frame.
+    float time_panel_bottom_left_of(float x) const { return has_data() && is_legend_shown() && m_time_panel_left < x ? m_time_panel_height : 0.0f; }
     void show_legend(bool show) { m_legend_visible = show; }
     void enable_legend(bool enable) { m_legend_enabled = enable; }
     float get_legend_height() { return m_legend_height; }

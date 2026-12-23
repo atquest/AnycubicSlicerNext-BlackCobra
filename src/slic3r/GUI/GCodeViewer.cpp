@@ -4046,8 +4046,14 @@ float GCodeViewer::render_time_panel(int canvas_width, int right_margin)
         data.shares.push_back({ libvgcode::convert(m_viewer.get_option_color(libvgcode::EOptionType::Travels)), m_viewer.get_travels_estimated_time() });
     }
 
-    const float width  = std::max(m_legend_width, TimePanel::min_width(m_scale));
-    const float height = m_time_panel.render(*wxGetApp().imgui(), *plater, data, float(canvas_width - right_margin * m_scale), 4.0f * m_scale, width, m_scale);
+    // As wide as the legend, unless that does not fit: the total time has to stay in view.
+    const float right  = float(canvas_width - right_margin * m_scale);
+    const float width  = std::max(std::min(m_legend_width, right - 4.0f * m_scale), TimePanel::min_width(m_scale));
+    const float height = m_time_panel.render(*wxGetApp().imgui(), *plater, data, right, 4.0f * m_scale, width, m_scale);
+    if (m_time_panel_left != right - width) {
+        m_time_panel_left = right - width;
+        wxGetApp().imgui()->set_requires_extra_frame();
+    }
     return height > 0.0f ? height + 4.0f * m_scale : 0.0f;
 }
 
@@ -4077,8 +4083,10 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
     ImGui::SetNextWindowBgAlpha(0.8f);
     const float max_height = std::max(0.25f * static_cast<float>(cnv_size.get_height()), 0.75f * static_cast<float>(cnv_size.get_height()) - time_panel_height);
     const float child_height = 0.3333f * max_height;
-    ImGui::SetNextWindowSizeConstraints({ TimePanel::min_width(m_scale), 0.0f }, { FLT_MAX, max_height });
-    imgui.begin(std::string("Legend"), ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove);
+    // On a narrow canvas the right part scrolls into view, so that the fold button and the colors on the left stay visible.
+    const float max_legend_width = std::max(float(canvas_width - right_margin * m_scale) - 4.0f * m_scale, TimePanel::min_width(m_scale));
+    ImGui::SetNextWindowSizeConstraints({ TimePanel::min_width(m_scale), 0.0f }, { max_legend_width, max_height });
+    imgui.begin(std::string("Legend"), ImGuiWindowFlags_HorizontalScrollbar | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove);
 
     enum class EItemType : unsigned char
     {
