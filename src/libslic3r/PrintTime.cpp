@@ -8,7 +8,8 @@
 #include "PrintConfig.hpp"
 #include "TriangleMesh.hpp"
 
-#include <boost/functional/hash.hpp>
+#include <Eigen/Core>
+#include <boost/container_hash/hash.hpp>
 
 #include <algorithm>
 #include <cmath>
