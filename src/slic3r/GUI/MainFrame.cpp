@@ -2,7 +2,11 @@
 
 #include <wx/event.h>
 #include "slic3r/GUI/Event.hpp"
+#include "slic3r/GUI/PlateTimeStatus.hpp"
+#include "libslic3r/PrintTime.hpp"
+#include "libslic3r/GCode/GCodeProcessor.hpp"
 #include <wx/gdicmn.h>
+#include <wx/timer.h>
 #include <wx/dcclient.h>
 #include "libslic3r/Utils.hpp"
 #include "slic3r/GUI/GUI_Utils.hpp"
@@ -1337,6 +1341,7 @@ void MainFrame::shutdown()
 {
     BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << "MainFrame::shutdown enter";
     m_idle.stop();
+    m_plate_time_timer.Stop();
     if (ProjectPanel* project = ProjectPanel::if_built())
         project->shutdown();
     m_plugin_pages.shutdown();
@@ -1456,6 +1461,7 @@ void MainFrame::show_option(bool show)
             m_print_btn->Hide();
             m_slice_option_btn->Hide();
             m_print_option_btn->Hide();
+            m_plate_time_status->Hide();
             Layout();
         }
     } else {
@@ -1464,6 +1470,7 @@ void MainFrame::show_option(bool show)
             m_print_btn->Show();
             m_slice_option_btn->Show();
             m_print_option_btn->Show();
+            m_plate_time_status->Show();
             Layout();
         }
     }
@@ -1793,30 +1800,41 @@ bool MainFrame::is_prepare_or_preview_tab() const
 
 void MainFrame::fit_tab_labels()
 {
-    if (!m_tabpanel || !m_slice_option_btn) // ignore layout change while slice/print buttons not visible
+    if (!m_tabpanel || !m_slice_option_btn || !m_plate_time_status) // ignore layout change while slice/print buttons not visible
         return;
 
     auto* ctrl  = m_tabpanel->GetBtnsListCtrl();
     auto* sizer = ctrl->GetBtnsSizer();
     int   count = sizer->GetItemCount();
 
-    // Restore all
-    for (size_t i = 1; i < count; ++i)
-        ctrl->SetCompact(i, false);
-    m_tabpanel->Refresh();
-    Layout();
-
-    // Compact (last to first)
-    for (size_t i = count - 1; i >= 1; --i) {
-        int right = ScreenToClient(m_slice_option_btn->ClientToScreen({})).x;
+    const auto has_room = [this, ctrl, sizer]() {
+        const wxWindow* side_tools = m_plate_time_status->IsShown() ? static_cast<wxWindow*>(m_plate_time_status) : m_slice_option_btn;
+        int right = ScreenToClient(side_tools->ClientToScreen({})).x;
         int left  = sizer->GetSize().GetWidth();
         // The overflow button sits between the tab buttons and the side tools, so it is not free space.
         if (const wxWindow* overflow = ctrl->GetOverflowButton())
             left += overflow->GetSize().GetWidth();
-        if (right - left - FromDIP(15) > 0) return;
-        ctrl->SetCompact(i, true);
+        return right - left - FromDIP(15) > 0;
+    };
+
+    // The time status gives way only when the tabs do not fit without their labels either.
+    for (const bool show_status : { true, false }) {
+        m_plate_time_status->Show(show_status && m_slice_btn->IsShown());
+
+        // Restore all
+        for (size_t i = 1; i < count; ++i)
+            ctrl->SetCompact(i, false);
         m_tabpanel->Refresh();
         Layout();
+
+        // Compact (last to first)
+        for (size_t i = count - 1; i >= 1; --i) {
+            if (has_room()) return;
+            ctrl->SetCompact(i, true);
+            m_tabpanel->Refresh();
+            Layout();
+        }
+        if (has_room()) return;
     }
 }
 
@@ -2344,6 +2362,19 @@ wxBoxSizer* MainFrame::create_side_tools()
     m_slice_option_btn->Enable();
     m_print_option_btn->Enable();
     //sizer->Add(FromDIP(15), 0, 0, 0, 0);
+    m_plate_time_status = new PlateTimeStatus(this);
+    sizer->Add(m_plate_time_status, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(12));
+    m_plate_time_timer.Bind(wxEVT_TIMER, [this](wxTimerEvent&) {
+        const std::time_t minute = std::time(nullptr) / 60;
+        if (minute == m_plate_time_minute || m_plater == nullptr)
+            return;
+        m_plate_time_minute = minute;
+        update_plate_time_status();
+        if (m_plater->is_preview_shown())
+            m_plater->get_current_canvas3D()->set_as_dirty();
+    });
+    m_plate_time_timer.Start(5000);
+
     sizer->Add(slice_panel);
     sizer->Add(FromDIP(15), 0, 0, 0, 0);
     sizer->Add(print_panel);
@@ -2467,6 +2498,7 @@ wxBoxSizer* MainFrame::create_side_tools()
                 m_slice_select = eSliceAll;
                 m_slice_enable = get_enable_slice_status();
                 m_slice_btn->Enable(m_slice_enable);
+                update_plate_time_status();
                 this->Layout();
                 fit_tab_labels(); // ORCA on label change
                 if(m_slice_option_pop_up)
@@ -2478,6 +2510,7 @@ wxBoxSizer* MainFrame::create_side_tools()
                 m_slice_select = eSlicePlate;
                 m_slice_enable = get_enable_slice_status();
                 m_slice_btn->Enable(m_slice_enable);
+                update_plate_time_status();
                 this->Layout();
                 fit_tab_labels(); // ORCA on label change
                 if(m_slice_option_pop_up)
@@ -2749,6 +2782,43 @@ void MainFrame::update_slice_print_status(SlicePrintEventType event, bool can_sl
 
     if (wxGetApp().mainframe)
         wxGetApp().plater()->update_title_dirty_status();
+    update_plate_time_status();
+}
+
+void MainFrame::update_plate_time_status()
+{
+    if (m_plate_time_status == nullptr || m_plater == nullptr)
+        return;
+
+    PartPlateList& plates = m_plater->get_partplate_list();
+    const bool     all    = m_slice_select == eSliceAll;
+
+    std::vector<PrintTime::PlateState> states;
+    float                              percent = 0.f;
+    PlateTimeStatus::Data              data;
+    for (int i = 0; i < plates.get_plate_count(); ++i) {
+        PartPlate* plate = plates.get_plate(i);
+        if (all ? plate->empty() && !plate->is_slice_result_valid() : i != plates.get_curr_plate_index())
+            continue;
+        const PrintTime::PlateState state = m_plater->plate_time_state(i);
+        states.push_back(state);
+        if (state == PrintTime::PlateState::Slicing)
+            percent += std::max(0.f, plate->get_slicing_percent());
+        else if (state == PrintTime::PlateState::Ready) {
+            percent += 100.f;
+            if (const GCodeProcessorResult* result = plate->get_slice_result())
+                data.total_seconds += result->print_statistics.modes[size_t(PrintEstimatedStatistics::ETimeMode::Normal)].time;
+        }
+    }
+    data.state   = PrintTime::combine_plate_states(states);
+    data.percent = states.empty() ? 0 : int(percent / float(states.size()));
+    if (!all)
+        data.finish = m_plater->print_finish(data.total_seconds);
+
+    if (m_plate_time_status->update(data)) {
+        Layout();
+        fit_tab_labels();
+    }
 }
 
 
@@ -2772,6 +2842,7 @@ void MainFrame::on_dpi_changed(const wxRect& suggested_rect)
 
     update_side_button_style();
 
+    m_plate_time_status->rescale();
     m_slice_btn->Rescale();
     m_print_btn->Rescale();
     m_slice_option_btn->Rescale();

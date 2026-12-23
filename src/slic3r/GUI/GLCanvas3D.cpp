@@ -4851,6 +4851,9 @@ void GLCanvas3D::on_mouse(wxMouseEvent& evt)
         if (!m_mouse.dragging && m_tooltip.is_empty() && (m_gizmos.get_current_type() != GLGizmosManager::MmSegmentation || !evt.Moving()))
             return;
     }
+    // A press beside the ImGui windows ends typing in a text field, which ImGui only notices inside a frame.
+    else if (evt.ButtonDown() && imgui->text_input_active())
+        _render_frame(true);
 
     // Design tab: the interactive sketch tool owns the mouse whenever it has
     // something on screen — an active session OR committed sketch overlays that the user

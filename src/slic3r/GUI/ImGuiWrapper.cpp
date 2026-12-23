@@ -21,6 +21,7 @@
 #include "libslic3r/Polygon.hpp"
 #include "libslic3r/BoundingBox.hpp"
 #include "slic3r/GUI/GUI_Utils.hpp"
+#include "slic3r/GUI/PrintTimeText.hpp"
 #include "libslic3r/Exception.hpp"
 #include <tuple>
 #include <vector>
@@ -2056,6 +2057,10 @@ bool ImGuiWrapper::pop_bold_font() {
         return false;
     }
 }
+void ImGuiWrapper::push_large_bold_font() { ImGui::PushFont(large_bold_font != nullptr ? large_bold_font : bold_font); }
+
+void ImGuiWrapper::pop_large_bold_font() { ImGui::PopFont(); }
+
 bool ImGuiWrapper::push_font_by_name(std::string font_name)
 {
     auto sys_font = im_fonts_map.find(font_name);
@@ -3028,9 +3033,26 @@ void ImGuiWrapper::init_font(bool compress)
         io.Fonts->AddFontFromFileTTF((Slic3r::resources_dir() + "/fonts/HarmonyOS_Sans_SC_Bold.ttf").c_str(), m_font_size, &fallback_cfg, ranges.Data);
     }
 
+    // Only the glyphs of a duration, because a full range at this size would make the atlas far larger.
+    ImFontAtlas::GlyphRangesBuilder large_builder;
+    large_builder.AddRanges(ImGui::GetIO().Fonts->GetGlyphRangesDefault());
+    for (const double seconds : {60., 3600., 86400.})
+        large_builder.AddText(duration_text(seconds).c_str());
+    ImVector<ImWchar> large_ranges;
+    large_builder.BuildRanges(&large_ranges);
+    const float large_font_size = std::round(1.8f * m_font_size);
+    large_bold_font = io.Fonts->AddFontFromFileTTF((Slic3r::resources_dir() + "/fonts/" + font_name_bold).c_str(), large_font_size, &cfg, large_ranges.Data);
+    if (large_bold_font != nullptr && needs_glyph_fallback) {
+        ImFontConfig fallback_cfg = cfg;
+        fallback_cfg.MergeMode = true;
+        io.Fonts->AddFontFromFileTTF((Slic3r::resources_dir() + "/fonts/HarmonyOS_Sans_SC_Bold.ttf").c_str(), large_font_size, &fallback_cfg, large_ranges.Data);
+    }
+
     if (m_glyph_ranges == ImGui::GetIO().Fonts->GetGlyphRangesThai()) {
         default_font->Scale *= 1.25f;
         bold_font->Scale *= 1.25f;
+        if (large_bold_font != nullptr)
+            large_bold_font->Scale *= 1.25f;
     }
 
 #ifdef _WIN32
@@ -3039,6 +3061,8 @@ void ImGuiWrapper::init_font(bool compress)
     if (wxGetApp().em_unit() > 30) {
         default_font->Scale = 1.5f;
         bold_font->Scale    = 1.5f;
+        if (large_bold_font != nullptr)
+            large_bold_font->Scale = 1.5f;
     }
 #endif
 

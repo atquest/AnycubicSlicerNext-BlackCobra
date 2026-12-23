@@ -4,6 +4,7 @@
 #include "libslic3r/PrintConfig.hpp"
 
 #include <cstdint>
+#include <ctime>
 #include <memory>
 #include "libslic3r/Config.hpp"
 #include "slic3r/GUI/Lazy.hpp"
@@ -81,6 +82,7 @@ class ProjectPanel;
 class CalibrationPanel;
 class PrinterWebView;
 class FilamentGroupPopup;
+class PlateTimeStatus;
 class PA_Calibration_Dlg;
 class FlowRateCalibrationDialog;
 class Temp_Calibration_Dlg;
@@ -385,6 +387,8 @@ public:
 
 	void        update_title_colour_after_set_title();
     void        show_option(bool show);
+    // Shows the print time and the slice state of the plate, or of all plates, next to the slice button.
+    void        update_plate_time_status();
     void        init_tabpanel();
     void        create_preset_tabs();
     //BBS: GUI refactor
@@ -552,6 +556,9 @@ public:
     mutable int m_print_select{ ePrintAll };
     mutable int m_slice_select{ eSliceAll };
     // Button* m_publish_btn{ nullptr };
+    PlateTimeStatus* m_plate_time_status{ nullptr };
+    wxTimer          m_plate_time_timer; // the finish time of a print that starts now moves along with the clock
+    std::time_t      m_plate_time_minute{ 0 };
     SideButton* m_slice_btn{ nullptr };
     SideButton* m_slice_option_btn{ nullptr };
     SideButton* m_print_btn{ nullptr };

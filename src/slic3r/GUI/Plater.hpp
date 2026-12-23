@@ -16,6 +16,7 @@
 #include <memory>
 #include "slic3r/GUI/Event.hpp"
 #include "slic3r/GUI/I18N.hpp"
+#include <optional>
 #include <string>
 #include <vector>
 #include <boost/filesystem/path.hpp>
@@ -43,6 +44,7 @@
 #include "Jobs/SendJob.hpp"
 #include "libslic3r/Model.hpp"
 #include "libslic3r/PrintBase.hpp"
+#include "libslic3r/PrintTime.hpp"
 
 #include "libslic3r/calib.hpp"
 #include "libslic3r/CutUtils.hpp"
@@ -839,6 +841,17 @@ public:
 
     //BBS: partplate list related functions
     PartPlateList& get_partplate_list();
+    // Finished slices of this session, by PartPlate::get_print_index().
+    const PrintTime::SliceHistory& slice_history() const;
+    PrintTime::PlateState          plate_time_state(int plate_index) const;
+    // Local time at which the user wants to start the print, for this session. Empty starts now.
+    std::optional<int> print_start_minute() const;
+    void               set_print_start_minute(std::optional<int> minute_of_day);
+    // How long the selected printer model prepares before it prints. Empty when the user did not enter it.
+    static constexpr int MAX_WARMUP_MINUTES = 60;
+    std::optional<int>   warmup_minutes() const;
+    void                 set_warmup_minutes(std::optional<int> minutes);
+    PrintTime::FinishTime print_finish(double print_seconds) const;
     void validate_current_plate(bool& model_fits, bool& validate_error);
     // Rebuild the missing-plugin sets from the active presets and (re)show/close their notifications.
     // Returns true when slicing must be blocked (a referenced plugin is still missing); sets

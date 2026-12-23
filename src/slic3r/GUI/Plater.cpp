@@ -20,6 +20,7 @@
 #include <clocale>
 #include <cstddef>
 #include <algorithm>
+#include <ctime>
 #include <ios>
 #include <iomanip>
 #include <cstring>
@@ -177,6 +178,7 @@
 #include "libslic3r/Polygon.hpp"
 #include "libslic3r/Print.hpp"
 #include "libslic3r/PrintConfig.hpp"
+#include "libslic3r/PrintTime.hpp"
 #include "libslic3r/SLAPrint.hpp"
 #include "libslic3r/Utils.hpp"
 #include "libslic3r/PresetBundle.hpp"
@@ -7241,6 +7243,10 @@ struct Plater::priv
     bool m_ignore_event{false};
     bool m_slice_all{false};
     bool m_is_slicing {false};
+    // The history and the failed plates are kept by PartPlate::get_print_index().
+    PrintTime::SliceHistory m_slice_history;
+    std::optional<int>      m_print_start_minute;
+    std::set<int>           m_failed_plates; // the last attempt to slice them ended in an error
     // Missing-plugin set signatures (sorted full refs joined by '\n'), one per notification. They
     // gate plugin-load re-validation and avoid needlessly recreating the notification when the set
     // is unchanged. Whether missing plugins block slicing is derived directly from PluginResolver
@@ -7620,6 +7626,7 @@ struct Plater::priv
     void on_export_began(wxCommandEvent&);
     void on_export_finished(wxCommandEvent&);
     void on_slicing_began();
+    void record_slice(PartPlate& plate);
 
     void clear_warnings();
     void add_warning(const Slic3r::PrintStateBase::Warning &warning, size_t oid);
@@ -10869,6 +10876,8 @@ void Plater::priv::reset(bool apply_presets_change, bool reload_presets)
 
     //BBS: clear the partplate list's object before object cleared
     partplate_list.reinit();
+    m_slice_history.clear();
+    m_failed_plates.clear();
     partplate_list.update_slice_context_to_current_plate(background_process);
     preview->update_gcode_result(partplate_list.get_current_slice_result());
 
@@ -13164,6 +13173,7 @@ void Plater::priv::on_slicing_update(SlicingStatusEvent &evt)
         //slicing parallel, only update if percent is greater than before
         if (evt.status.percent > plate_list.get_curr_plate()->get_slicing_percent())
             plate_list.get_curr_plate()->update_slicing_percent(evt.status.percent);
+        main_frame->update_plate_time_status();
     }
 
     if (evt.status.flags & (PrintBase::SlicingStatus::RELOAD_SCENE | PrintBase::SlicingStatus::RELOAD_SLA_SUPPORT_POINTS)) {
@@ -13270,8 +13280,19 @@ void Plater::priv::on_export_finished(wxCommandEvent& evt)
 #endif
 }
 
+void Plater::priv::record_slice(PartPlate& plate)
+{
+    const GCodeProcessorResult* result = plate.get_slice_result();
+    if (printer_technology != ptFFF || plate.fff_print() == nullptr || result == nullptr)
+        return;
+    const double seconds = result->print_statistics.modes[size_t(PrintEstimatedStatistics::ETimeMode::Normal)].time;
+    m_slice_history.record(plate.get_print_index(), PrintTime::take_snapshot(*plate.fff_print(), seconds));
+}
+
 void Plater::priv::on_slicing_began()
 {
+    if (const PartPlate* plate = background_process.get_current_plate())
+        m_failed_plates.erase(plate->get_print_index());
     clear_warnings();
     notification_manager->close_notification_of_type(NotificationType::SignDetected);
     notification_manager->close_notification_of_type(NotificationType::ExportFinished);
@@ -13444,7 +13465,13 @@ void Plater::priv::on_process_completed(SlicingProcessCompletedEvent &evt)
     if (!this->background_process.empty()) {
         const bool slice_valid = evt.success() ||
                                  (evt.export_failed() && printer_technology == ptFFF && this->background_process.finished());
-        this->background_process.get_current_plate()->update_slice_result_valid_state(slice_valid);
+        PartPlate* plate = this->background_process.get_current_plate();
+        // An export of a plate that was already sliced also ends up here, and is not a new slice.
+        if (slice_valid && !plate->is_slice_result_valid())
+            record_slice(*plate);
+        plate->update_slice_result_valid_state(slice_valid);
+        if (evt.error() && !slice_valid)
+            m_failed_plates.insert(plate->get_print_index());
     }
 
     //BBS: update the action button according to the current plate's status
@@ -13548,6 +13575,7 @@ void Plater::priv::on_process_completed(SlicingProcessCompletedEvent &evt)
         update_fff_scene_only_shells();
         q->Thaw();
     }
+    main_frame->update_plate_time_status();
     if (auto_reslice_after_cancel) {
         auto_reslice_after_cancel = false;
         schedule_auto_reslice_if_needed();
@@ -18313,6 +18341,7 @@ void Plater::load_gcode(const wxString& filename)
 
     // show results
     p->preview->reload_print(m_only_gcode);
+    p->main_frame->update_plate_time_status();
     //BBS: zoom to bed 0 for gcode preview
     //p->preview->get_canvas3d()->zoom_to_gcode();
     p->preview->get_canvas3d()->zoom_to_plate(0);
@@ -22655,6 +22684,70 @@ PartPlateList& Plater::get_partplate_list()
     return p->partplate_list;
 }
 
+const PrintTime::SliceHistory& Plater::slice_history() const { return p->m_slice_history; }
+
+PrintTime::PlateState Plater::plate_time_state(int plate_index) const
+{
+    PartPlate* plate = p->partplate_list.get_plate(plate_index);
+    if (plate == nullptr)
+        return PrintTime::PlateState::NotSliced;
+    // An opened G-code file has nothing to slice. It is ready as soon as it has been read.
+    if (m_only_gcode) {
+        const GCodeProcessorResult* result = plate->get_slice_result();
+        const bool has_time = result != nullptr && result->print_statistics.modes[size_t(PrintEstimatedStatistics::ETimeMode::Normal)].time > 0.f;
+        return has_time ? PrintTime::PlateState::Ready : PrintTime::PlateState::NotSliced;
+    }
+    const int  print_index = plate->get_print_index();
+    const bool slicing     = p->m_is_slicing && p->background_process.running() && p->background_process.get_current_plate() == plate;
+    return PrintTime::resolve_plate_state(slicing, plate->is_slice_result_valid(), p->m_failed_plates.count(print_index) > 0,
+                                          p->m_slice_history.last(print_index) != nullptr);
+}
+
+// The sections AppConfig knows have a layout of their own, so the warm-up times get a separate one.
+static const std::string WARMUP_SECTION = "printer_warmup_minutes";
+
+static std::string warmup_key()
+{
+    const Preset& printer = wxGetApp().preset_bundle->printers.get_edited_preset();
+    const std::string model = printer.config.opt_string("printer_model");
+    return model.empty() ? printer.name : model;
+}
+
+std::optional<int> Plater::print_start_minute() const { return p->m_print_start_minute; }
+
+void Plater::set_print_start_minute(std::optional<int> minute_of_day)
+{
+    p->m_print_start_minute = minute_of_day;
+    p->main_frame->update_plate_time_status();
+    get_current_canvas3D()->set_as_dirty();
+}
+
+std::optional<int> Plater::warmup_minutes() const
+{
+    const std::string value = wxGetApp().app_config->get(WARMUP_SECTION, warmup_key());
+    if (value.empty() || value.size() > 2 || value.find_first_not_of("0123456789") != std::string::npos)
+        return std::nullopt;
+    return std::min(std::stoi(value), MAX_WARMUP_MINUTES);
+}
+
+void Plater::set_warmup_minutes(std::optional<int> minutes)
+{
+    wxGetApp().app_config->set(WARMUP_SECTION, warmup_key(), minutes ? std::to_string(*minutes) : std::string());
+    p->main_frame->update_plate_time_status();
+    get_current_canvas3D()->set_as_dirty();
+}
+
+PrintTime::FinishTime Plater::print_finish(double print_seconds) const
+{
+    PrintTime::FinishInput input;
+    input.now                 = std::time(nullptr);
+    input.start_minute_of_day = p->m_print_start_minute;
+    input.print_seconds       = print_seconds;
+    if (const std::optional<int> minutes = warmup_minutes())
+        input.warmup_seconds = 60. * *minutes;
+    return PrintTime::compute_finish(input);
+}
+
 void Plater::apply_background_progress()
 {
     PartPlate* part_plate = p->partplate_list.get_curr_plate();
@@ -23643,7 +23736,13 @@ int Plater::delete_plate(int plate_index)
         index = p->partplate_list.get_curr_plate_index();
 
     take_snapshot("delete partplate");
+    const PartPlate* plate       = p->partplate_list.get_plate(index);
+    const int        print_index = plate != nullptr ? plate->get_print_index() : -1;
     ret = p->partplate_list.delete_plate(index);
+    if (ret == 0) {
+        p->m_slice_history.forget(print_index);
+        p->m_failed_plates.erase(print_index);
+    }
 
     //BBS: update the current print to the current plate
     p->partplate_list.update_slice_context_to_current_plate(p->background_process);

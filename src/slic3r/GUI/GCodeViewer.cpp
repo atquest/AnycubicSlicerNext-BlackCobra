@@ -70,6 +70,8 @@
 #include <wx/string.h>
 #include <wx/slider.h>
 #include "libslic3r/PrintConfig.hpp"
+#include "libslic3r/PrintTime.hpp"
+#include "slic3r/GUI/TimePanel.hpp"
 #include "slic3r/GUI/Event.hpp"
 #include <string_view>
 #include <functional>
@@ -92,6 +94,7 @@
 
 #include <array>
 #include <algorithm>
+#include <cfloat>
 #include <limits>
 #include <sstream>
 #include <cmath>
@@ -4021,6 +4024,33 @@ void GCodeViewer::render_legend_color_arr_recommen(float window_padding)
     ImGui::PopStyleVar(1);
 }
 
+float GCodeViewer::render_time_panel(int canvas_width, int right_margin)
+{
+    Plater* plater = wxGetApp().plater();
+    const libvgcode::ETimeMode mode_id = m_viewer.get_time_mode();
+    const PrintEstimatedStatistics::Mode& mode = m_print_statistics.modes[static_cast<size_t>(mode_id)];
+
+    TimePanel::Data data;
+    data.total_seconds = mode.time > 0.0f ? mode.time : m_viewer.get_estimated_time();
+
+    // The history holds slices of this session in normal mode. A loaded file is none of those.
+    if (!plater->only_gcode_mode() && !plater->using_exported_file() && mode_id == libvgcode::ETimeMode::Normal) {
+        const int print_index = plater->get_partplate_list().get_curr_plate()->get_print_index();
+        const PrintTime::SliceSnapshot* last = plater->slice_history().last(print_index);
+        data.can_compare = last != nullptr && std::abs(last->total_seconds - data.total_seconds) < 0.5;
+    }
+
+    if (m_viewer.get_view_type() == libvgcode::EViewType::FeatureType) {
+        for (libvgcode::EGCodeExtrusionRole role : m_viewer.get_extrusion_roles())
+            data.shares.push_back({ libvgcode::convert(m_viewer.get_extrusion_role_color(role)), m_viewer.get_extrusion_role_estimated_time(role) });
+        data.shares.push_back({ libvgcode::convert(m_viewer.get_option_color(libvgcode::EOptionType::Travels)), m_viewer.get_travels_estimated_time() });
+    }
+
+    const float width  = std::max(m_legend_width, TimePanel::min_width(m_scale));
+    const float height = m_time_panel.render(*wxGetApp().imgui(), *plater, data, float(canvas_width - right_margin * m_scale), 4.0f * m_scale, width, m_scale);
+    return height > 0.0f ? height + 4.0f * m_scale : 0.0f;
+}
+
 void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canvas_height, int right_margin)
 {
     if (!is_legend_shown())
@@ -4030,8 +4060,10 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
 
     ImGuiWrapper& imgui = *wxGetApp().imgui();
 
+    const float time_panel_height = render_time_panel(canvas_width, right_margin);
+
     //BBS: GUI refactor: move to the right
-    imgui.set_next_window_pos(float(canvas_width - right_margin * m_scale), 4.0f * m_scale, ImGuiCond_Always, 1.0f, 0.0f); // ORCA add a small gap to top to create seperation with main toolbar
+    imgui.set_next_window_pos(float(canvas_width - right_margin * m_scale), 4.0f * m_scale + time_panel_height, ImGuiCond_Always, 1.0f, 0.0f); // ORCA add a small gap to top to create seperation with main toolbar
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f * m_scale); // ORCA add window rounding to modernize / match style
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0,0.0));
     ImGui::PushStyleColor(ImGuiCol_Separator, ImVec4(1.0f,1.0f,1.0f,0.6f));
@@ -4043,9 +4075,9 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
     //ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(1.f, 1.f, 1.f, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_Border, {1, 0, 0, 0});
     ImGui::SetNextWindowBgAlpha(0.8f);
-    const float max_height = 0.75f * static_cast<float>(cnv_size.get_height());
+    const float max_height = std::max(0.25f * static_cast<float>(cnv_size.get_height()), 0.75f * static_cast<float>(cnv_size.get_height()) - time_panel_height);
     const float child_height = 0.3333f * max_height;
-    ImGui::SetNextWindowSizeConstraints({ 0.0f, 0.0f }, { -1.0f, max_height });
+    ImGui::SetNextWindowSizeConstraints({ TimePanel::min_width(m_scale), 0.0f }, { FLT_MAX, max_height });
     imgui.begin(std::string("Legend"), ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove);
 
     enum class EItemType : unsigned char
@@ -4438,9 +4470,15 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
     ImGui::Dummy({ window_padding, window_padding });
     ImGui::Dummy({ window_padding, window_padding }); // ORCA Matches top-bottom window paddings
     float window_width = ImGui::GetWindowWidth();     // ORCA Store window width
+    // Both windows get their size one frame late, and the time panel and the legend are laid out by each other's.
+    if (m_legend_width != window_width || m_time_panel_height != time_panel_height) {
+        m_legend_width      = window_width;
+        m_time_panel_height = time_panel_height;
+        imgui.set_requires_extra_frame();
+    }
 
     if (m_fold) {
-        legend_height = ImGui::GetFrameHeight() + window_padding * 4; // ORCA using 4 instead 2 gives correct toolbar margins while its folded
+        legend_height = time_panel_height + ImGui::GetFrameHeight() + window_padding * 4; // ORCA using 4 instead 2 gives correct toolbar margins while its folded
         ImGui::SameLine(window_width);                // ORCA use stored window width while folded. This prevents annoying position change on fold/expand button
         ImGui::Dummy({ 0, 0 });
         imgui.end();
@@ -5505,19 +5543,18 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
     std::string cost_str = _u8L("Cost");
     std::string prepare_str = _u8L("Prepare time");
     std::string print_str = _u8L("Model printing time");
-    std::string total_str = _u8L("Total time");
     float max_len = window_padding + 2 * ImGui::GetStyle().ItemSpacing.x;
     if (m_viewer.get_layers_count() == 0)
-        max_len += ImGui::CalcTextSize(total_str.c_str()).x;
+        max_len += ImGui::CalcTextSize(print_str.c_str()).x;
     else {
         if (m_viewer.get_view_type() == libvgcode::EViewType::FeatureType)
             max_len += std::max(ImGui::CalcTextSize(cost_str.c_str()).x,
                 std::max(ImGui::CalcTextSize(print_str.c_str()).x,
-                    std::max(std::max(ImGui::CalcTextSize(prepare_str.c_str()).x, ImGui::CalcTextSize(total_str.c_str()).x),
+                    std::max(ImGui::CalcTextSize(prepare_str.c_str()).x,
                         std::max(ImGui::CalcTextSize(total_filament_str.c_str()).x, ImGui::CalcTextSize(model_filament_str.c_str()).x))));
         else
             max_len += std::max(ImGui::CalcTextSize(print_str.c_str()).x,
-                (std::max(ImGui::CalcTextSize(prepare_str.c_str()).x, ImGui::CalcTextSize(total_str.c_str()).x)));
+                ImGui::CalcTextSize(prepare_str.c_str()).x);
     }
     if (m_viewer.get_view_type() == libvgcode::EViewType::FeatureType) {
         //BBS display filament cost
@@ -5563,11 +5600,6 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
     imgui.text(print_str + ":");
     ImGui::SameLine(max_len);
     imgui.text(short_time(get_time_dhms(time_mode.time - time_mode.prepare_time)));
-    ImGui::Dummy({ window_padding, window_padding });
-    ImGui::SameLine();
-    imgui.text(total_str + ":");
-    ImGui::SameLine(max_len);
-    imgui.text(short_time(get_time_dhms(time_mode.time)));
 
     auto show_mode_button = [this, &imgui, can_show_mode_button](const std::string& label, libvgcode::ETimeMode mode) {
         if (can_show_mode_button(mode)) {
@@ -5610,7 +5642,7 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
         render_legend_color_arr_recommen(window_padding);
 
 
-    legend_height = ImGui::GetCurrentWindow()->Size.y;
+    legend_height = time_panel_height + ImGui::GetCurrentWindow()->Size.y;
     imgui.end();
     ImGui::PopStyleColor(7);
     ImGui::PopStyleVar(2);

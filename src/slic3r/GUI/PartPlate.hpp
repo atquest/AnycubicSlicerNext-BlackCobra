@@ -457,6 +457,8 @@ public:
     
     //get the print's object, result and index
     void get_print(PrintBase **print, GCodeResult **result, int *index);
+    // Stays the same when plates before this one are added, removed or moved.
+    int  get_print_index() const { return m_print_index; }
 
     //set the print object, result and it's index
     void set_print(PrintBase *print, GCodeResult* result = nullptr, int index = -1);

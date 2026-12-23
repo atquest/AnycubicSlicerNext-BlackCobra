@@ -6,6 +6,7 @@
 #include "libslic3r/GCode/ThumbnailData.hpp"
 #include "IMSlider.hpp"
 #include "GLModel.hpp"
+#include "TimePanel.hpp"
 #include "I18N.hpp"
 
 #include <algorithm>
@@ -352,6 +353,9 @@ private:
     bool m_legend_enabled{ true };
 
     float m_legend_height;
+    float m_legend_width{ 0.0f }; // of the last frame, the time panel above the legend follows it
+    float m_time_panel_height{ 0.0f };
+    TimePanel m_time_panel;
     PrintEstimatedStatistics m_print_statistics;
     std::array<float, 2> m_detected_point_sizes = { 0.0f, 0.0f };
     GCodeProcessorResult::SettingsIds m_settings_ids;
@@ -550,6 +554,8 @@ private:
     ColorRGBA shown_filament_color(ColorRGBA color) const;
 
     //BBS: GUI refactor: add canvas size
+    // Returns the height that the panel takes, including the space below it.
+    float render_time_panel(int canvas_width, int right_margin);
     void render_legend(float &legend_height, int canvas_width, int canvas_height, int right_margin);
     void render_legend_color_arr_recommen(float window_padding);
     void render_slider(int canvas_width, int canvas_height);
