@@ -24,10 +24,12 @@
 #include "libslic3r/QuickSettings.hpp"
 
 #include <wx/colour.h>
+#include <wx/gdicmn.h>
 #include <wx/numformatter.h>
 #include <wx/panel.h>
 #include <wx/sizer.h>
 #include <wx/string.h>
+#include <wx/window.h>
 
 #include <algorithm>
 #include <cmath>
@@ -155,19 +157,33 @@ public:
         const Option      option(def, opt_id);
         m_opt_map.emplace(opt_id, std::make_pair(key, vector ? 0 : -1));
         m_options.emplace(opt_id, option);
-        return build_field(option).get();
+        Field* field = build_field(option).get();
+        if (wxWindow* window = field->getWindow())
+            m_window_sizes.push_back({window, window->GetMinSize(), window->GetSize()});
+        return field;
     }
 
     // Outside Linux the windows of fields are kept for reuse, so they may not be destroyed with their parent.
+    // A field does not set the height of a window it reuses, so give back the size from before the layout of this panel.
     void release_windows()
     {
-        for (const auto& field : m_fields)
-            if (wxWindow* window = field.second->getWindow()) {
-                window->SetMinSize(wxDefaultSize);
-                free_window(window);
-            }
+        for (const WindowSize& size : m_window_sizes) {
+            size.window->SetMinSize(size.min_size);
+            size.window->SetSize(size.size);
+            free_window(size.window);
+        }
+        m_window_sizes.clear();
         m_fields.clear();
     }
+
+private:
+    struct WindowSize
+    {
+        wxWindow* window;
+        wxSize    min_size;
+        wxSize    size;
+    };
+    std::vector<WindowSize> m_window_sizes;
 };
 
 QuickSettingsPanel::QuickSettingsPanel(wxWindow* parent, TogglePin toggle_pin)
