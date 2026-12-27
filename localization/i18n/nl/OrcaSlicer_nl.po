@@ -479,7 +479,7 @@ msgid "Highlight overhangs"
 msgstr "Overhangende gebieden markeren"
 
 msgid "Tool type"
-msgstr "Hulpmiddel type"
+msgstr "Type gereedschap"
 
 msgid "Gap fill"
 msgstr "Gatvulling"
@@ -1205,7 +1205,7 @@ msgid "Non-manifold edges be caused by cut tool: do you want to fix now?"
 msgstr "hiet-gevormde randen worden veroorzaakt door snijgereedschap: wil je dit nu herstellen?"
 
 msgid "Repairing model object"
-msgstr "Model object repareren"
+msgstr "Modelobject repareren"
 
 # AI Translated
 msgid "Cut by line"
@@ -3222,7 +3222,7 @@ msgid "Precise Seam"
 msgstr "Precieze naad"
 
 msgid "Change part type"
-msgstr "Kies het onderdeel type"
+msgstr "Kies het onderdeeltype"
 
 msgid "Set as An Individual Object"
 msgstr "Instellen als individueel object"
@@ -3910,7 +3910,7 @@ msgid "Type:"
 msgstr "Type:"
 
 msgid "Choose part type"
-msgstr "Kies het onderdeel type"
+msgstr "Kies het onderdeeltype"
 
 # AI Translated
 msgid "Instances to Separated Objects"
@@ -4032,7 +4032,7 @@ msgid "Multicolor Print"
 msgstr "Print met meerdere kleuren"
 
 msgid "Line Type"
-msgstr "Lijn type"
+msgstr "Lijntype"
 
 #, c-format, boost-format
 msgid "1x1 Grid: %d mm"
@@ -5016,7 +5016,7 @@ msgid "Multi-device"
 msgstr "Meerdere apparaten"
 
 msgid "AMS Materials Setting"
-msgstr "AMS Materiaal instellingen"
+msgstr "AMS-materiaalinstellingen"
 
 msgid "Close"
 msgstr "Sluiten"
@@ -5116,7 +5116,7 @@ msgid "Plate Type"
 msgstr "Printbedtype"
 
 msgid "Nozzle temperature"
-msgstr "Mondstuk temperatuur"
+msgstr "Mondstuktemperatuur"
 
 msgid "Bed Temperature"
 msgstr "Bed Temperatuur"
@@ -5128,7 +5128,7 @@ msgid "℃"
 msgstr "℃"
 
 msgid "Bed temperature"
-msgstr "Printbed temperatuur"
+msgstr "Printbedtemperatuur"
 
 msgid "mm³"
 msgstr "mm³"
@@ -5637,7 +5637,7 @@ msgstr ""
 
 #, c-format, boost-format
 msgid "The recommended nozzle temperature for this filament type is [%d, %d] degrees Celsius."
-msgstr "De aanbevolen mondstuk temperatuur voor dit type filament is [%d, %d] graden Celsius."
+msgstr "De aanbevolen mondstuktemperatuur voor dit type filament is [%d, %d] graden Celsius."
 
 # AI Translated
 msgid "Adaptive Pressure Advance model validation failed:\n"
@@ -5753,7 +5753,7 @@ msgid ""
 "YES - Keep Prime Tower\n"
 "NO  - Keep Adaptive Layer Height and Independent Support Layer Height"
 msgstr ""
-"Prime tower werkt niet wanneer adaptieve laag hoogte of onafhankelijke support laaghoogte is ingeschakeld.\n"
+"Prime tower werkt niet wanneer adaptieve laaghoogte of onafhankelijke support laaghoogte is ingeschakeld.\n"
 "Welke instelling wilt u gebruiken\n"
 "JA - laat de prime-tower aan staan\n"
 "NO - laat adaptieve laag en onafhankelijke support-laaghoogte ingeschakeld"
@@ -5764,7 +5764,7 @@ msgid ""
 "YES - Keep Prime Tower\n"
 "NO  - Keep Adaptive Layer Height"
 msgstr ""
-"Prime tower werkt niet wanneer adaptieve laag hoogte  is ingeschakeld.\n"
+"Prime tower werkt niet wanneer adaptieve laaghoogte  is ingeschakeld.\n"
 "Welke instelling wilt u gebruiken\n"
 "JA - laat de prime-tower aan staan\n"
 "NO - laat adaptieve laaghoogte ingeschakeld"
@@ -5775,7 +5775,7 @@ msgid ""
 "YES - Keep Prime Tower\n"
 "NO  - Keep Independent Support Layer Height"
 msgstr ""
-"Prime tower werkt niet wanneer onafhankelijke support laag hoogte is ingeschakeld.\n"
+"Prime tower werkt niet wanneer onafhankelijke support laaghoogte is ingeschakeld.\n"
 "Welke instelling wilt u gebruiken\n"
 "JA - laat de prime-tower aan staan\n"
 "NO - laat onafhankelijke support-laag-hoogte ingeschakeld"
@@ -5826,27 +5826,27 @@ msgstr "Stel 'Wanden' in op meer dan nul om deze instelling te gebruiken."
 
 # AI Translated
 msgid "This setting is hidden because sparse infill density is zero."
-msgstr "Deze instelling is verborgen omdat 'Vulling percentage' nul is."
+msgstr "Deze instelling is verborgen omdat 'Vulpercentage' nul is."
 
 # AI Translated
 msgid "Infill anchors require nonzero sparse infill density and a pattern other than Concentric or Spiral Inset."
-msgstr "Vullingsankers vereisen een 'Vulling percentage' boven nul en een ander patroon dan 'Concentrisch' of 'Spiraalinzet'."
+msgstr "Vullingsankers vereisen een 'Vulpercentage' boven nul en een ander patroon dan 'Concentrisch' of 'Spiraalinzet'."
 
 # AI Translated
 msgid "Enable infill combination and use nonzero sparse infill density to show this setting."
-msgstr "Schakel 'Vulling (infill) combinatie' in en gebruik een 'Vulling percentage' boven nul om deze instelling weer te geven."
+msgstr "Schakel 'Vulling (infill) combinatie' in en gebruik een 'Vulpercentage' boven nul om deze instelling weer te geven."
 
 # AI Translated
 msgid "Select Gyroid, TPMS-D or TPMS-FK infill with sparse infill density greater than zero and less than 100%."
-msgstr "Selecteer het vulpatroon 'Gyroide', 'TPMS-D' of 'TPMS-FK' met een 'Vulling percentage' boven nul en onder 100%."
+msgstr "Selecteer het vulpatroon 'Gyroide', 'TPMS-D' of 'TPMS-FK' met een 'Vulpercentage' boven nul en onder 100%."
 
 # AI Translated
 msgid "Enable adaptive density for Gyroid, TPMS-D or TPMS-FK infill with sparse infill density greater than zero and less than 100%."
-msgstr "Schakel 'Adaptieve dichtheid' in voor het vulpatroon 'Gyroide', 'TPMS-D' of 'TPMS-FK' met een 'Vulling percentage' boven nul en onder 100%."
+msgstr "Schakel 'Adaptieve dichtheid' in voor het vulpatroon 'Gyroide', 'TPMS-D' of 'TPMS-FK' met een 'Vulpercentage' boven nul en onder 100%."
 
 # AI Translated
 msgid "Select Gyroid infill with nonzero sparse infill density and disable adaptive density to use this setting."
-msgstr "Selecteer het vulpatroon 'Gyroide' met een 'Vulling percentage' boven nul en schakel 'Adaptieve dichtheid' uit om deze instelling te gebruiken."
+msgstr "Selecteer het vulpatroon 'Gyroide' met een 'Vulpercentage' boven nul en schakel 'Adaptieve dichtheid' uit om deze instelling te gebruiken."
 
 # AI Translated
 msgid "The selected sparse infill pattern does not support multiline infill."
@@ -5874,7 +5874,7 @@ msgstr "Selecteer het vulpatroon 'Zig Zag', 'Cross Zag' of 'Locked Zag' om deze 
 
 # AI Translated
 msgid "Select 3D Honeycomb infill with nonzero sparse infill density to use this setting."
-msgstr "Selecteer het vulpatroon '3D Honingraat' met een 'Vulling percentage' boven nul om deze instelling te gebruiken."
+msgstr "Selecteer het vulpatroon '3D Honingraat' met een 'Vulpercentage' boven nul om deze instelling te gebruiken."
 
 # AI Translated
 msgid "Enable spiral vase mode to use this setting."
@@ -5898,7 +5898,7 @@ msgstr "Stel 'Aantal bodemlagen' in op meer dan nul om deze instelling te gebrui
 
 # AI Translated
 msgid "Use nonzero sparse infill density and an infill pattern and multiline setting that support infill smoothing."
-msgstr "Gebruik een 'Vulling percentage' boven nul, en een vulpatroon en een instelling voor 'Vulling met meerdere lijnen' die afvlakking van de vulling ondersteunen."
+msgstr "Gebruik een 'Vulpercentage' boven nul, en een vulpatroon en een instelling voor 'Vulling met meerdere lijnen' die afvlakking van de vulling ondersteunen."
 
 # AI Translated
 msgid "Set top surface expansion above zero to use this setting."
@@ -5922,7 +5922,7 @@ msgstr "Gebruik onderste buitenlagen en het oppervlaktepatroon 'Concentrisch', '
 
 # AI Translated
 msgid "Use nonzero sparse infill density or top or bottom shell layers to edit this setting."
-msgstr "Gebruik een 'Vulling percentage' boven nul of bovenste of onderste buitenlagen om deze instelling te wijzigen."
+msgstr "Gebruik een 'Vulpercentage' boven nul of bovenste of onderste buitenlagen om deze instelling te wijzigen."
 
 # AI Translated
 msgid "Disable spiral vase mode and set top shell layers above zero to edit top shell thickness."
@@ -5962,7 +5962,7 @@ msgstr "Skirts zijn niet beschikbaar op bandprinters."
 
 # AI Translated
 msgid "Select a brim type other than No brim to use this setting."
-msgstr "Selecteer bij 'Rand type' een andere optie dan 'Geen extra rand (brim)' om deze instelling te gebruiken."
+msgstr "Selecteer bij 'Randtype' een andere optie dan 'Geen extra rand (brim)' om deze instelling te gebruiken."
 
 # AI Translated
 msgid "Enable a brim on a printer without a tilted belt to use this setting."
@@ -5989,15 +5989,15 @@ msgid "Brim ear radius"
 msgstr "Straal van randoren"
 
 msgid "Brim width"
-msgstr "Rand breedte"
+msgstr "Randbreedte"
 
 # AI Translated
 msgid "Set brim width above zero to edit brim ear detection."
-msgstr "Stel 'Rand breedte' in op meer dan nul om de detectie van randoren te wijzigen."
+msgstr "Stel 'Randbreedte' in op meer dan nul om de detectie van randoren te wijzigen."
 
 # AI Translated
 msgid "Use painted brim ears or set brim width above zero to edit this setting."
-msgstr "Gebruik geschilderde randoren of stel 'Rand breedte' in op meer dan nul om deze instelling te wijzigen."
+msgstr "Gebruik geschilderde randoren of stel 'Randbreedte' in op meer dan nul om deze instelling te wijzigen."
 
 # AI Translated
 msgid "Select automatic brim ears on a printer without a tilted belt to use this setting."
@@ -6026,11 +6026,11 @@ msgstr "Schakel ondersteuning in of voeg vlotlagen toe om deze instelling te wij
 
 # AI Translated
 msgid "Select an automatic support type to edit the threshold angle."
-msgstr "Selecteer een automatisch ondersteuningstype om 'Drempel hoek' te wijzigen."
+msgstr "Selecteer een automatisch ondersteuningstype om 'Drempelhoek' te wijzigen."
 
 # AI Translated
 msgid "Select an automatic support type and set the threshold angle to zero to edit threshold overlap."
-msgstr "Selecteer een automatisch ondersteuningstype en stel 'Drempel hoek' in op nul om 'Drempeloverlap' te wijzigen."
+msgstr "Selecteer een automatisch ondersteuningstype en stel 'Drempelhoek' in op nul om 'Drempeloverlap' te wijzigen."
 
 # AI Translated
 msgid "Threshold overlap is unavailable for tree supports."
@@ -6434,7 +6434,7 @@ msgid "Calibrating dynamic flow"
 msgstr "Dynamische flow kalibreren"
 
 msgid "Scanning bed surface"
-msgstr "Het printbed oppervlak wordt gescand"
+msgstr "Het printbedoppervlak wordt gescand"
 
 msgid "Inspecting first layer"
 msgstr "De eerste laag wordt geinspecteerd"
@@ -6452,7 +6452,7 @@ msgid "Cleaning nozzle tip"
 msgstr "Mondstuk wordt schoongemaakt"
 
 msgid "Checking extruder temperature"
-msgstr "Extruder temperatuur wordt gecontroleerd"
+msgstr "Extrudertemperatuur wordt gecontroleerd"
 
 # AI Translated
 msgid "Paused by the user"
@@ -6467,7 +6467,7 @@ msgstr "Micro Lidar wordt gecalibreerd"
 
 # AI Translated
 msgid "Calibrating flow ratio"
-msgstr "Flow verhouding kalibreren"
+msgstr "Flowverhouding kalibreren"
 
 # AI Translated
 msgid "Pause (nozzle temperature malfunction)"
@@ -6864,17 +6864,17 @@ msgid "Presets"
 msgstr "Voorinstellingen"
 
 msgid "Print settings"
-msgstr "Print instellingen"
+msgstr "Printinstellingen"
 
 msgid "Filament settings"
-msgstr "Filament instellingen"
+msgstr "Filamentinstellingen"
 
 # AI Translated
 msgid "SLA Materials settings"
 msgstr "Instellingen SLA-materialen"
 
 msgid "Printer settings"
-msgstr "Printer instellingen"
+msgstr "Printerinstellingen"
 
 msgid "parameter name"
 msgstr "parameternaam"
@@ -6979,7 +6979,7 @@ msgid "Layer Height"
 msgstr "Laaghoogte"
 
 msgid "Line Width"
-msgstr "Lijn dikte"
+msgstr "Lijnbreedte"
 
 msgid "Actual Speed"
 msgstr "Werkelijke snelheid"
@@ -6991,7 +6991,7 @@ msgid "Jerk"
 msgstr "Jerk"
 
 msgid "Fan Speed"
-msgstr "Ventilator snelheid"
+msgstr "Ventilatorsnelheid"
 
 # AI Translated
 msgid "Flow"
@@ -7004,7 +7004,7 @@ msgid "Tool"
 msgstr "Hulpmiddel"
 
 msgid "Layer Time"
-msgstr "Laag tijd"
+msgstr "Laagtijd"
 
 msgid "Layer Time (log)"
 msgstr "Laagtijd (logboek)"
@@ -7016,10 +7016,11 @@ msgid "Noop"
 msgstr "Geen bewerking"
 
 msgid "Retract"
-msgstr "Terugtrekken (retract)"
+msgstr "Terugtrekken"
 
+# AI Translated
 msgid "Unretract"
-msgstr "Intrekken"
+msgstr "Terugduwen"
 
 msgid "Seam"
 msgstr "Naad"
@@ -7064,7 +7065,7 @@ msgid "Bridge"
 msgstr "Brug"
 
 msgid "Gap infill"
-msgstr "Gat opvulling"
+msgstr "Gatvulling"
 
 # AI Translated
 msgid "Skirt"
@@ -7078,13 +7079,13 @@ msgid "Prime tower"
 msgstr "Prime toren"
 
 msgid "Bottom surface"
-msgstr "Bodem oppervlak"
+msgstr "Bodemoppervlak"
 
 msgid "Internal bridge"
 msgstr "Interne brug"
 
 msgid "Support transition"
-msgstr "Onderteuning (support) overgang"
+msgstr "Overgang ondersteuning"
 
 msgid "Mixed"
 msgstr "Gemengd"
@@ -7137,7 +7138,7 @@ msgid "Flow rate"
 msgstr "Flowrate"
 
 msgid "Fan speed"
-msgstr "Ventilator snelheid"
+msgstr "Ventilatorsnelheid"
 
 msgid "Time"
 msgstr "Tijd"
@@ -7290,7 +7291,7 @@ msgid "Jerk (mm/s)"
 msgstr "Jerk (mm/s)"
 
 msgid "Fan speed (%)"
-msgstr "Ventilator snelheid (%)"
+msgstr "Ventilatorsnelheid (%)"
 
 msgid "Temperature (℃)"
 msgstr "Temperatuur (℃)"
@@ -7344,7 +7345,7 @@ msgid "Prepare time"
 msgstr "Voorbereidingstijd"
 
 msgid "Model printing time"
-msgstr "Model print tijd"
+msgstr "Printtijd model"
 
 # AI Translated
 msgid "Show stealth mode"
@@ -7744,7 +7745,7 @@ msgid "Set viewing angle"
 msgstr "Kijkhoek instellen"
 
 msgid "Paint Toolbar"
-msgstr "Kleur instellingen"
+msgstr "Kleurinstellingen"
 
 msgid "Assembly Control"
 msgstr "Assemblage controle"
@@ -8387,7 +8388,7 @@ msgid "Pressure advance"
 msgstr "Pressure Advance"
 
 msgid "Flow ratio"
-msgstr "Flow verhouding"
+msgstr "Flowverhouding"
 
 msgid "Flow Rate Calibration"
 msgstr "Flow Rate kalibratie"
@@ -9481,7 +9482,7 @@ msgstr "Pressure Advance-kalibratie"
 
 # AI Translated
 msgid "Flow Ratio Calibration"
-msgstr "Kalibratie van de flow verhouding"
+msgstr "Kalibratie van de flowverhouding"
 
 # AI Translated
 msgid "Retraction Calibration"
@@ -10171,6 +10172,23 @@ msgid "%1% min"
 msgstr "%1% min"
 
 # AI Translated
+#. TRN A duration of less than a second.
+msgid "<1 s"
+msgstr "<1 s"
+
+# AI Translated
+#. TRN A duration in minutes and seconds, for example "53 min 09 s".
+#, boost-format
+msgid "%1% min %2% s"
+msgstr "%1% min %2% s"
+
+# AI Translated
+#. TRN A duration in seconds.
+#, boost-format
+msgid "%1% s"
+msgstr "%1% s"
+
+# AI Translated
 #. TRN When a print will be finished. %1% is a time of day.
 #, boost-format
 msgid "done at %1%"
@@ -10299,7 +10317,7 @@ msgstr "Materiaalinstellingen"
 
 # AI Translated
 msgid "The process flow ratio cannot be edited in this panel."
-msgstr "De flow verhouding van het proces kan niet in dit paneel worden gewijzigd."
+msgstr "De flowverhouding van het proces kan niet in dit paneel worden gewijzigd."
 
 # AI Translated
 #. TRN The two views of the process settings: the ones used most, and the full list.
@@ -10557,7 +10575,7 @@ msgstr "Slicen, %1%%%"
 
 # AI Translated
 msgid "Not sliced yet"
-msgstr "Nog niet gesliced"
+msgstr "Nog niet geslicet"
 
 # AI Translated
 msgid "Changed, slice again"
@@ -11125,8 +11143,9 @@ msgstr "Er zijn waarschuwingen na het slicen van modellen:"
 msgid "warnings"
 msgstr "waarschuwingen"
 
+# AI Translated
 msgid "Invalid data"
-msgstr "Interne solide vulling (infill)"
+msgstr "Ongeldige gegevens"
 
 msgid "Slicing Canceled"
 msgstr "Slicing Geannuleerd"
@@ -11437,7 +11456,7 @@ msgid "The following characters are not allowed by a FAT file system:"
 msgstr "De volgende tekens zijn niet toegestaan in een FAT-bestandssysteem:"
 
 msgid "Save Sliced file as:"
-msgstr "Bewaar het geslicede bestand als:"
+msgstr "Bewaar het geslicete bestand als:"
 
 #, c-format, boost-format
 msgid "The file %s has been sent to the printer's storage space and can be viewed on the printer."
@@ -11631,7 +11650,7 @@ msgstr "Onderdeel naam: %1%\n"
 
 #, boost-format
 msgid "Object name: %1%\n"
-msgstr "Object naam: %1%\n"
+msgstr "Objectnaam: %1%\n"
 
 #, boost-format
 msgid "Size: %1% x %2% x %3% in\n"
@@ -12562,7 +12581,7 @@ msgid ""
 "You can still switch the view type in the preview afterwards."
 msgstr ""
 "Het kleurenschema waarmee de geslicete voorvertoning opent.\n"
-"Automatisch: Filament voor prints met meerdere materialen, Lijn type voor prints met één materiaal.\n"
+"Automatisch: Filament voor prints met meerdere materialen, Lijntype voor prints met één materiaal.\n"
 "Laatst gebruikt: het weergavetype dat u het laatst hebt gekozen.\n"
 "Elke andere waarde opent altijd dat weergavetype.\n"
 "U kunt daarna in de voorvertoning nog steeds van weergavetype wisselen."
@@ -12754,7 +12773,7 @@ msgstr "Statistieken exporteren met de G-code"
 
 # AI Translated
 msgid "If enabled, exporting a G-code file also writes its statistics as JSON next to it, as <name>.statistics.json, and an exported sliced 3MF file holds them inside: print time, filament and feature totals, and the same per layer and per object."
-msgstr "Indien ingeschakeld schrijft het exporteren van een G-codebestand ook de bijbehorende statistieken als JSON ernaast, als <name>.statistics.json, en een geëxporteerd gesliced 3MF-bestand bevat ze intern: printtijd, totalen voor filament en lijntypen, en dezelfde gegevens per laag en per object."
+msgstr "Indien ingeschakeld schrijft het exporteren van een G-codebestand ook de bijbehorende statistieken als JSON ernaast, als <name>.statistics.json, en een geëxporteerd geslicet 3MF-bestand bevat ze intern: printtijd, totalen voor filament en lijntypen, en dezelfde gegevens per laag en per object."
 
 # AI Translated
 msgid "Experimental Features"
@@ -12863,10 +12882,10 @@ msgid "Debug save button"
 msgstr "debug opslaan knop"
 
 msgid "Save debug settings"
-msgstr "bewaar debug instellingen"
+msgstr "bewaar debuginstellingen"
 
 msgid "Debug settings have been saved successfully!"
-msgstr "De debug instellingen zijn succesvol opgeslagen!"
+msgstr "De debuginstellingen zijn succesvol opgeslagen!"
 
 msgid "Cloud environment switched; please login again!"
 msgstr "Cloudomgeving geschakeld; log alsjeblieft nogmaals in!"
@@ -12998,7 +13017,7 @@ msgid "Same as Global Plate Type"
 msgstr "Zelfde als globaal printbedtype"
 
 msgid "Bed type"
-msgstr "Printbed type"
+msgstr "Printbedtype"
 
 # AI Translated
 msgid "Same as Global Print Sequence"
@@ -13414,7 +13433,7 @@ msgid "Bambu Cool Plate"
 msgstr "Bambu koelplaat"
 
 msgid "PLA Plate"
-msgstr "PLA plaat"
+msgstr "PLA-plaat"
 
 msgid "Bambu Engineering Plate"
 msgstr "Bambu Engineering plaat"
@@ -14120,7 +14139,7 @@ msgstr "Zoeken in voorinstelling"
 
 # AI Translated
 msgid "Synchronization of different extruder drives or nozzle volume types is not supported."
-msgstr "Synchronisatie van verschillende extruderaandrijvingen of typen mondstuk volume wordt niet ondersteund."
+msgstr "Synchronisatie van verschillende extruderaandrijvingen of typen mondstukvolume wordt niet ondersteund."
 
 # AI Translated
 msgid "Synchronize the modification of parameters to the corresponding parameters of another extruder."
@@ -14308,7 +14327,7 @@ msgid "symbolic profile name"
 msgstr "symbolische profielnaam"
 
 msgid "Line width"
-msgstr "Lijn dikte"
+msgstr "Lijnbreedte"
 
 msgid "Precision"
 msgstr "Precisie"
@@ -14510,14 +14529,14 @@ msgid "Basic information"
 msgstr "Basisinformatie"
 
 msgid "Recommended nozzle temperature"
-msgstr "Aanbevolen mondstuk temperatuur"
+msgstr "Aanbevolen mondstuktemperatuur"
 
 msgid "Recommended nozzle temperature range of this filament. 0 means not set"
-msgstr "De geadviseerde mondstuk temperatuur voor dit filament. 0 betekend dat er geen waarde is"
+msgstr "De geadviseerde mondstuktemperatuur voor dit filament. 0 betekend dat er geen waarde is"
 
 # AI Translated
 msgid "Flow ratio and Pressure Advance"
-msgstr "Flow verhouding en Pressure Advance"
+msgstr "Flowverhouding en Pressure Advance"
 
 # AI Translated
 msgid "Print chamber temperature"
@@ -14539,10 +14558,10 @@ msgid "Minimal"
 msgstr "Minimaal"
 
 msgid "Print temperature"
-msgstr "Print temperatuur"
+msgstr "Printtemperatuur"
 
 msgid "Nozzle temperature when printing"
-msgstr "Mondstuk temperatuur tijdens printen"
+msgstr "Mondstuktemperatuur tijdens printen"
 
 # AI Translated
 msgid "Bed temperature when the Cool Plate SuperTack is installed. A value of 0 means the filament does not support printing on the Cool Plate SuperTack."
@@ -14584,7 +14603,7 @@ msgid "Part cooling fan"
 msgstr "Prinkop ventilator"
 
 msgid "Min fan speed threshold"
-msgstr "Minimale snelheidsdrempel ventilator snelheid"
+msgstr "Minimale snelheidsdrempel ventilatorsnelheid"
 
 # AI Translated
 msgid "The part cooling fan will run at the minimum fan speed when the estimated layer time is longer than the threshold value. When the layer time is shorter than the threshold, the fan speed will be interpolated between the minimum and maximum fan speed according to layer printing time."
@@ -14860,7 +14879,7 @@ msgstr ""
 "Wilt u de diameters voor alle extruders aanpassen gelijk aan die van de eerste extruder?"
 
 msgid "Nozzle diameter"
-msgstr "Mondstuk diameter"
+msgstr "Mondstukdiameter"
 
 msgid "Wipe tower"
 msgstr "Afveegblok"
@@ -15051,7 +15070,7 @@ msgstr "Firmware intrekken"
 
 # AI Translated
 msgid "Enable retraction and wiping to edit wipe distance."
-msgstr "Schakel terugtrekken en vegen in om 'Veeg afstand' te wijzigen."
+msgstr "Schakel terugtrekken en vegen in om 'Veegafstand' te wijzigen."
 
 # AI Translated
 msgid "This setting requires multiple extruders."
@@ -15403,11 +15422,11 @@ msgstr "Voorinstelling \"%1%\" bevat de navolgende nog niet opgeslagen aanpassin
 
 #, boost-format
 msgid "Preset \"%1%\" is not compatible with the new printer profile and it contains the following unsaved changes:"
-msgstr "Voorinstelling \"%1%\" is niet compatibel met het nieuwe printer profiel en bevat de navolgende nog niet opgeslagen aanpassingen:"
+msgstr "Voorinstelling \"%1%\" is niet compatibel met het nieuwe printerprofiel en bevat de navolgende nog niet opgeslagen aanpassingen:"
 
 #, boost-format
 msgid "Preset \"%1%\" is not compatible with the new process profile and it contains the following unsaved changes:"
-msgstr "Voorinstelling \"%1%\" is niet compatibel met het niet proces profiel en bevat de navolgende nog niet opgeslagen aanpassingen:"
+msgstr "Voorinstelling \"%1%\" is niet compatibel met het niet procesprofiel en bevat de navolgende nog niet opgeslagen aanpassingen:"
 
 # AI Translated
 #, boost-format
@@ -16532,12 +16551,12 @@ msgstr "Er kunnen geen objecten geprint worden. Het kan zijn dat ze te klein zij
 # Needs human review: Unsettled glossary term (⚠) "Tool (printer)": this entry uses "gereedschap"; align it once the term is settled.
 #, boost-format
 msgid "The IDEX/IQEX mode \"%1%\" has no tools assigned on the selected printer. Printing in Primary mode instead. Assign the mode's tools in Printer Settings, or pick another mode from the plate's IDEX/IQEX button."
-msgstr "Aan de IDEX/IQEX-modus \"%1%\" zijn op de geselecteerde printer geen gereedschappen toegewezen. Er wordt in plaats daarvan in de modus Primair geprint. Wijs de gereedschappen van de modus toe in Printer instellingen, of kies een andere modus via de IDEX/IQEX-knop van het printbed."
+msgstr "Aan de IDEX/IQEX-modus \"%1%\" zijn op de geselecteerde printer geen gereedschappen toegewezen. Er wordt in plaats daarvan in de modus Primair geprint. Wijs de gereedschappen van de modus toe in Printerinstellingen, of kies een andere modus via de IDEX/IQEX-knop van het printbed."
 
 # AI Translated
 #, boost-format
 msgid "This plate is set to the IDEX/IQEX mode \"%1%\", which the selected printer does not define. Printing in Primary mode instead. Pick a mode from the plate's IDEX/IQEX button, or restore the mode in Printer Settings."
-msgstr "Dit printbed is ingesteld op de IDEX/IQEX-modus \"%1%\", die de geselecteerde printer niet definieert. Er wordt in plaats daarvan in de modus Primair geprint. Kies een modus via de IDEX/IQEX-knop van het printbed, of herstel de modus in Printer instellingen."
+msgstr "Dit printbed is ingesteld op de IDEX/IQEX-modus \"%1%\", die de geselecteerde printer niet definieert. Er wordt in plaats daarvan in de modus Primair geprint. Kies een modus via de IDEX/IQEX-knop van het printbed, of herstel de modus in Printerinstellingen."
 
 # AI Translated
 msgid "Invalid thumbnails value:"
@@ -16922,7 +16941,7 @@ msgid "The prime tower is only supported for multiple objects if they are printe
 msgstr "De prime toren wordt bij meerdere objecten alleen ondersteund als ze met dezelfde support_top_z_distance worden geprint."
 
 msgid "A prime tower requires that all objects are sliced with the same layer height."
-msgstr "Een prime toren vereist dat alle objecten met dezelfde laaghoogte gesliced worden."
+msgstr "Een prime toren vereist dat alle objecten met dezelfde laaghoogte geslicet worden."
 
 msgid "The prime tower is only supported if all objects have the same variable layer height."
 msgstr "De prime toren wordt alleen ondersteund als alle objecten dezelfde variabele laaghoogte hebben"
@@ -16934,7 +16953,7 @@ msgstr "Geen extrusion onder de huidige instellingen"
 #. TRN %1% is the filament number as shown in the filament list, starting from 1.
 #, boost-format
 msgid "The flow ratio of filament %1% must be greater than 0."
-msgstr "De flow verhouding van filament %1% moet groter zijn dan 0."
+msgstr "De flowverhouding van filament %1% moet groter zijn dan 0."
 
 # AI Translated
 msgid "Mixed filaments are not supported in IDEX/IQEX parallel modes. Switch this plate to Primary mode."
@@ -16975,7 +16994,7 @@ msgstr "Een rand wordt alleen gegenereerd als de band gekanteld is. Stel een kan
 
 # AI Translated
 msgid "Belt printers support outer and inner brim only. Auto, Mouse ear and Painted brim are printed as Outer brim only, using Brim width."
-msgstr "Bandprinters ondersteunen alleen een buiten- en binnenrand. De randtypen Automatisch, Muisoor en Geschilderd worden geprint als Alleen buitenrand, met de Rand breedte."
+msgstr "Bandprinters ondersteunen alleen een buiten- en binnenrand. De randtypen Automatisch, Muisoor en Geschilderd worden geprint als Alleen buitenrand, met de Randbreedte."
 
 # AI Translated
 msgid "Brim-object gap separates the leading brim from the object's leading edge, which is the edge it is meant to anchor. Set the gap to 0 when using leading brim length."
@@ -17336,7 +17355,7 @@ msgid "Bed custom model"
 msgstr "Bed aangepast model"
 
 msgid "Elephant foot compensation"
-msgstr "\"Elephant foot\" compensatie"
+msgstr "Compensatie \"elephant foot\""
 
 msgid "This shrinks the first layer on the build plate to compensate for elephant foot effect."
 msgstr "Hierdoor krimpt de eerste laag op de bouwplaat om het \"elephant foot\" effect te compenseren."
@@ -17387,7 +17406,7 @@ msgid "Automatically orient STL files on the Z axis upon initial import."
 msgstr "Oriënteer STL-bestanden bij de eerste import automatisch op de Z-as."
 
 msgid "Printer preset names"
-msgstr "Namen van printer voorinstellingen"
+msgstr "Namen van printervoorinstellingen"
 
 msgid "Use 3rd-party print host"
 msgstr "Gebruik een printhost van derden"
@@ -17401,7 +17420,7 @@ msgstr "3MF gebruiken in plaats van G-code"
 
 # AI Translated
 msgid "Enable this if the printer accepts a 3MF file as the print job. When enabled, Orca Slicer sends the sliced file as a .gcode.3mf, instead of a plain .gcode file."
-msgstr "Schakel dit in als de printer een 3MF-bestand als printopdracht accepteert. Indien ingeschakeld verzendt Orca Slicer het geslicede bestand als een .gcode.3mf in plaats van als een gewoon .gcode-bestand."
+msgstr "Schakel dit in als de printer een 3MF-bestand als printopdracht accepteert. Indien ingeschakeld verzendt Orca Slicer het geslicete bestand als een .gcode.3mf in plaats van als een gewoon .gcode-bestand."
 
 # AI Translated
 msgid "Printer Agent"
@@ -17511,7 +17530,7 @@ msgid "First layer"
 msgstr "Eerste laag"
 
 msgid "First layer bed temperature"
-msgstr "Printbed temperatuur voor de eerste laag"
+msgstr "Printbedtemperatuur voor de eerste laag"
 
 # AI Translated
 msgid "This is the bed temperature of the first layer. A value of 0 means the filament does not support printing on the Cool Plate SuperTack."
@@ -17774,7 +17793,7 @@ msgstr ""
 
 # AI Translated
 msgid "Bridge flow ratio"
-msgstr "Flow verhouding brug"
+msgstr "Flowverhouding brug"
 
 # AI Translated
 msgid ""
@@ -17788,7 +17807,7 @@ msgstr ""
 "Waarden boven 1,0: verhogen de hoeveelheid materiaal met behoud van de lijnafstand. Dit kan het contact tussen de lijnen en de sterkte verbeteren.\n"
 "Waarden onder 1,0: verlagen de hoeveelheid materiaal en passen de lijnafstand aan om het contact te behouden. Dit kan doorzakken verminderen.\n"
 "\n"
-"De daadwerkelijk gebruikte brugflow wordt berekend door deze waarde te vermenigvuldigen met de flow verhouding van het filament en, indien ingesteld, met de flow verhouding van het object."
+"De daadwerkelijk gebruikte brugflow wordt berekend door deze waarde te vermenigvuldigen met de flowverhouding van het filament en, indien ingesteld, met de flowverhouding van het object."
 
 # AI Translated
 # Needs human review: 'brugdichtheid' is generic (the labels are 'Dichtheid van externe/interne bruggen').
@@ -17800,14 +17819,14 @@ msgid ""
 "If set to 0, the line width will match the Internal solid infill width, or the nozzle diameter for thick bridges."
 msgstr ""
 "Lijnbreedte van de brug. Als dit als percentage (%) wordt uitgedrukt, wordt het berekend over de mondstukdiameter.\n"
-"Aanbevolen in combinatie met een hogere brugdichtheid of Flow verhouding brug.\n"
+"Aanbevolen in combinatie met een hogere brugdichtheid of Flowverhouding brug.\n"
 "\n"
 "De maximale waarde is 100% of de mondstukdiameter.\n"
 "Als dit op 0 wordt ingesteld, komt de lijnbreedte overeen met de breedte van de interne solide vulling, of met de mondstukdiameter bij dikke bruggen."
 
 # AI Translated
 msgid "Internal bridge flow ratio"
-msgstr "Flow verhouding interne brug"
+msgstr "Flowverhouding interne brug"
 
 # AI Translated
 msgid ""
@@ -17821,7 +17840,7 @@ msgstr ""
 "Waarden boven 1,0: verhogen de hoeveelheid materiaal met behoud van de lijnafstand. Dit kan het contact tussen de lijnen en de sterkte verbeteren.\n"
 "Waarden onder 1,0: verlagen de hoeveelheid materiaal en passen de lijnafstand aan om het contact te behouden. Dit kan doorzakken verminderen.\n"
 "\n"
-"De daadwerkelijk gebruikte brugflow wordt berekend door deze waarde te vermenigvuldigen met de flow verhouding van het filament en, indien ingesteld, met de flow verhouding van het object."
+"De daadwerkelijk gebruikte brugflow wordt berekend door deze waarde te vermenigvuldigen met de flowverhouding van het filament en, indien ingesteld, met de flowverhouding van het object."
 
 msgid "Top surface flow ratio"
 msgstr "Flowratio bovenoppervlak"
@@ -17834,11 +17853,11 @@ msgid ""
 msgstr ""
 "Deze factor beïnvloedt de hoeveelheid materiaal voor de solide vulling aan de bovenzijde. U kunt deze iets verlagen voor een gladdere oppervlakteafwerking.\n"
 "\n"
-"De daadwerkelijk gebruikte flow voor het bovenoppervlak wordt berekend door deze waarde te vermenigvuldigen met de flow verhouding van het filament en, indien ingesteld, met de flow verhouding van het object."
+"De daadwerkelijk gebruikte flow voor het bovenoppervlak wordt berekend door deze waarde te vermenigvuldigen met de flowverhouding van het filament en, indien ingesteld, met de flowverhouding van het object."
 
 # AI Translated
 msgid "Bottom surface flow ratio"
-msgstr "Flow verhouding onderoppervlak"
+msgstr "Flowverhouding onderoppervlak"
 
 # AI Translated
 msgid ""
@@ -17848,7 +17867,7 @@ msgid ""
 msgstr ""
 "Deze factor beïnvloedt de hoeveelheid materiaal voor de solide vulling aan de onderzijde.\n"
 "\n"
-"De daadwerkelijk gebruikte flow voor de solide vulling aan de onderzijde wordt berekend door deze waarde te vermenigvuldigen met de flow verhouding van het filament en, indien ingesteld, met de flow verhouding van het object."
+"De daadwerkelijk gebruikte flow voor de solide vulling aan de onderzijde wordt berekend door deze waarde te vermenigvuldigen met de flowverhouding van het filament en, indien ingesteld, met de flowverhouding van het object."
 
 # AI Translated
 msgid "Set other flow ratios"
@@ -17860,7 +17879,7 @@ msgstr "Wijzig de flow verhoudingen voor andere typen extrusiepaden."
 
 # AI Translated
 msgid "First layer flow ratio"
-msgstr "Flow verhouding eerste laag"
+msgstr "Flowverhouding eerste laag"
 
 # AI Translated
 msgid ""
@@ -17870,11 +17889,11 @@ msgid ""
 msgstr ""
 "Deze factor beïnvloedt de hoeveelheid materiaal op de eerste laag voor de extrusiepadtypen die in deze sectie worden genoemd.\n"
 "\n"
-"Voor de eerste laag wordt de werkelijke flow verhouding voor elk padtype (heeft geen invloed op randen en skirts) met deze waarde vermenigvuldigd."
+"Voor de eerste laag wordt de werkelijke flowverhouding voor elk padtype (heeft geen invloed op randen en skirts) met deze waarde vermenigvuldigd."
 
 # AI Translated
 msgid "Outer wall flow ratio"
-msgstr "Flow verhouding buitenste wand"
+msgstr "Flowverhouding buitenste wand"
 
 # AI Translated
 msgid ""
@@ -17884,11 +17903,11 @@ msgid ""
 msgstr ""
 "Deze factor beïnvloedt de hoeveelheid materiaal voor de buitenste wanden.\n"
 "\n"
-"De daadwerkelijk gebruikte flow voor de buitenste wand wordt berekend door deze waarde te vermenigvuldigen met de flow verhouding van het filament en, indien ingesteld, met de flow verhouding van het object."
+"De daadwerkelijk gebruikte flow voor de buitenste wand wordt berekend door deze waarde te vermenigvuldigen met de flowverhouding van het filament en, indien ingesteld, met de flowverhouding van het object."
 
 # AI Translated
 msgid "Inner wall flow ratio"
-msgstr "Flow verhouding binnenste wand"
+msgstr "Flowverhouding binnenste wand"
 
 # AI Translated
 msgid ""
@@ -17898,11 +17917,11 @@ msgid ""
 msgstr ""
 "Deze factor beïnvloedt de hoeveelheid materiaal voor de binnenste wanden.\n"
 "\n"
-"De daadwerkelijk gebruikte flow voor de binnenste wand wordt berekend door deze waarde te vermenigvuldigen met de flow verhouding van het filament en, indien ingesteld, met de flow verhouding van het object."
+"De daadwerkelijk gebruikte flow voor de binnenste wand wordt berekend door deze waarde te vermenigvuldigen met de flowverhouding van het filament en, indien ingesteld, met de flowverhouding van het object."
 
 # AI Translated
 msgid "Overhang flow ratio"
-msgstr "Flow verhouding overhangen"
+msgstr "Flowverhouding overhangen"
 
 # AI Translated
 msgid ""
@@ -17912,11 +17931,11 @@ msgid ""
 msgstr ""
 "Deze factor beïnvloedt de hoeveelheid materiaal voor overhangen.\n"
 "\n"
-"De daadwerkelijk gebruikte flow voor overhangen wordt berekend door deze waarde te vermenigvuldigen met de flow verhouding van het filament en, indien ingesteld, met de flow verhouding van het object."
+"De daadwerkelijk gebruikte flow voor overhangen wordt berekend door deze waarde te vermenigvuldigen met de flowverhouding van het filament en, indien ingesteld, met de flowverhouding van het object."
 
 # AI Translated
 msgid "Sparse infill flow ratio"
-msgstr "Flow verhouding dunne vulling (infill)"
+msgstr "Flowverhouding dunne vulling (infill)"
 
 # AI Translated
 msgid ""
@@ -17926,11 +17945,11 @@ msgid ""
 msgstr ""
 "Deze factor beïnvloedt de hoeveelheid materiaal voor de dunne vulling (infill).\n"
 "\n"
-"De daadwerkelijk gebruikte flow voor de dunne vulling (infill) wordt berekend door deze waarde te vermenigvuldigen met de flow verhouding van het filament en, indien ingesteld, met de flow verhouding van het object."
+"De daadwerkelijk gebruikte flow voor de dunne vulling (infill) wordt berekend door deze waarde te vermenigvuldigen met de flowverhouding van het filament en, indien ingesteld, met de flowverhouding van het object."
 
 # AI Translated
 msgid "Internal solid infill flow ratio"
-msgstr "Flow verhouding interne solide vulling"
+msgstr "Flowverhouding interne solide vulling"
 
 # AI Translated
 msgid ""
@@ -17940,11 +17959,11 @@ msgid ""
 msgstr ""
 "Deze factor beïnvloedt de hoeveelheid materiaal voor de interne solide vulling.\n"
 "\n"
-"De daadwerkelijk gebruikte flow voor de interne solide vulling wordt berekend door deze waarde te vermenigvuldigen met de flow verhouding van het filament en, indien ingesteld, met de flow verhouding van het object."
+"De daadwerkelijk gebruikte flow voor de interne solide vulling wordt berekend door deze waarde te vermenigvuldigen met de flowverhouding van het filament en, indien ingesteld, met de flowverhouding van het object."
 
 # AI Translated
 msgid "Gap fill flow ratio"
-msgstr "Flow verhouding gatvulling"
+msgstr "Flowverhouding gatvulling"
 
 # AI Translated
 msgid ""
@@ -17954,11 +17973,11 @@ msgid ""
 msgstr ""
 "Deze factor beïnvloedt de hoeveelheid materiaal voor het opvullen van de gaten.\n"
 "\n"
-"De daadwerkelijk gebruikte flow voor de gatvulling wordt berekend door deze waarde te vermenigvuldigen met de flow verhouding van het filament en, indien ingesteld, met de flow verhouding van het object."
+"De daadwerkelijk gebruikte flow voor de gatvulling wordt berekend door deze waarde te vermenigvuldigen met de flowverhouding van het filament en, indien ingesteld, met de flowverhouding van het object."
 
 # AI Translated
 msgid "Support flow ratio"
-msgstr "Flow verhouding ondersteuning"
+msgstr "Flowverhouding ondersteuning"
 
 # AI Translated
 msgid ""
@@ -17968,11 +17987,11 @@ msgid ""
 msgstr ""
 "Deze factor beïnvloedt de hoeveelheid materiaal voor de ondersteuning.\n"
 "\n"
-"De daadwerkelijk gebruikte flow voor de ondersteuning wordt berekend door deze waarde te vermenigvuldigen met de flow verhouding van het filament en, indien ingesteld, met de flow verhouding van het object."
+"De daadwerkelijk gebruikte flow voor de ondersteuning wordt berekend door deze waarde te vermenigvuldigen met de flowverhouding van het filament en, indien ingesteld, met de flowverhouding van het object."
 
 # AI Translated
 msgid "Support interface flow ratio"
-msgstr "Flow verhouding ondersteuningsinterface"
+msgstr "Flowverhouding ondersteuningsinterface"
 
 # AI Translated
 msgid ""
@@ -17982,7 +18001,7 @@ msgid ""
 msgstr ""
 "Deze factor beïnvloedt de hoeveelheid materiaal voor de ondersteuningsinterface.\n"
 "\n"
-"De daadwerkelijk gebruikte flow voor de ondersteuningsinterface wordt berekend door deze waarde te vermenigvuldigen met de flow verhouding van het filament en, indien ingesteld, met de flow verhouding van het object."
+"De daadwerkelijk gebruikte flow voor de ondersteuningsinterface wordt berekend door deze waarde te vermenigvuldigen met de flowverhouding van het filament en, indien ingesteld, met de flowverhouding van het object."
 
 msgid "Precise wall"
 msgstr "Precieze wand"
@@ -18193,9 +18212,9 @@ msgid ""
 msgstr ""
 "Alleen voor bandprinters. Verlengt de rand VÓÓR het object langs de band, aan elke naar beneden gerichte kant van het contactvlak - zowel het eerste contact van het object met de band als elk eiland dat later neerkomt. Deze schort wordt op de band gelegd voordat het object die bereikt, zodat de voorrand zich kan vasthouden aan iets dat al vastzit.\n"
 "\n"
-"Gemeten op het bandoppervlak en opgeteld bij Rand breedte: de rand reikt Ruimte tussen rand en object + Lengte voorste rand + Rand breedte vóór het object uit. Stel Ruimte tussen rand en object in op 0, anders raakt de schort het object dat hij moet verankeren niet.\n"
+"Gemeten op het bandoppervlak en opgeteld bij Randbreedte: de rand reikt Ruimte tussen rand en object + Lengte voorste rand + Randbreedte vóór het object uit. Stel Ruimte tussen rand en object in op 0, anders raakt de schort het object dat hij moet verankeren niet.\n"
 "\n"
-"Op een gekantelde band legt elke laag één strook van de rand, dus de dikte van de resulterende rand wordt bepaald door de flow en niet door de laaghoogte. Gebruik Flow verhouding rand om dit af te stemmen.\n"
+"Op een gekantelde band legt elke laag één strook van de rand, dus de dikte van de resulterende rand wordt bepaald door de flow en niet door de laaghoogte. Gebruik Flowverhouding rand om dit af te stemmen.\n"
 "\n"
 "Stel in op 0 om uit te schakelen."
 
@@ -18211,14 +18230,14 @@ msgid ""
 "\n"
 "Set to 0 to disable."
 msgstr ""
-"Alleen voor bandprinters. Verbreedt de rand ZIJWAARTS, dwars over de band, zonder hem verder vóór of achter het object te verlengen. Gebruik dit wanneer een onderdeel over zijn lengte meer grip nodig heeft dan Rand breedte alleen geeft.\n"
+"Alleen voor bandprinters. Verbreedt de rand ZIJWAARTS, dwars over de band, zonder hem verder vóór of achter het object te verlengen. Gebruik dit wanneer een onderdeel over zijn lengte meer grip nodig heeft dan Randbreedte alleen geeft.\n"
 "\n"
-"Gemeten op het bandoppervlak en opgeteld bij Rand breedte: de rand reikt Ruimte tussen rand en object + Rand breedte + Extra randbreedte aan weerszijden van het object. Gebruik Lengte voorste rand om de rand in plaats daarvan vóór het object te verlengen.\n"
+"Gemeten op het bandoppervlak en opgeteld bij Randbreedte: de rand reikt Ruimte tussen rand en object + Randbreedte + Extra randbreedte aan weerszijden van het object. Gebruik Lengte voorste rand om de rand in plaats daarvan vóór het object te verlengen.\n"
 "\n"
 "Stel in op 0 om uit te schakelen."
 
 msgid "Brim type"
-msgstr "Rand type"
+msgstr "Randtype"
 
 # AI Translated
 msgid "This controls the generation of the brim at outer and/or inner side of models. Auto means the brim width is analyzed and calculated automatically."
@@ -18237,7 +18256,7 @@ msgstr "Dit creëert een opening tussen de binnenste randlijn en het object, waa
 
 # AI Translated
 msgid "Brim flow ratio"
-msgstr "Flow verhouding rand"
+msgstr "Flowverhouding rand"
 
 # AI Translated
 msgid ""
@@ -18249,9 +18268,9 @@ msgid ""
 msgstr ""
 "Deze factor beïnvloedt de hoeveelheid materiaal voor randen.\n"
 "\n"
-"De daadwerkelijk gebruikte flow voor de rand wordt berekend door deze waarde te vermenigvuldigen met de flow verhouding van het filament en, indien ingesteld, met de flow verhouding van het object.\n"
+"De daadwerkelijk gebruikte flow voor de rand wordt berekend door deze waarde te vermenigvuldigen met de flowverhouding van het filament en, indien ingesteld, met de flowverhouding van het object.\n"
 "\n"
-"Let op: de resulterende waarde wordt niet beïnvloed door de flow verhouding van de eerste laag."
+"Let op: de resulterende waarde wordt niet beïnvloed door de flowverhouding van de eerste laag."
 
 msgid "Brim follows compensated outline"
 msgstr "Rand volgt de gecompenseerde omtrek"
@@ -18411,13 +18430,13 @@ msgid "Acceleration of bridges. If the value is expressed as a percentage (e.g. 
 msgstr "Versnelling van bruggen. Als de waarde als percentage wordt uitgedrukt (bijv. 50%), wordt deze berekend op basis van de versnelling van de buitenste wand."
 
 msgid "Default filament profile"
-msgstr "Standaard filament profiel"
+msgstr "Standaard filamentprofiel"
 
 msgid "Default filament profile when switching to this machine profile."
 msgstr "Standaard filamentprofiel bij het overschakelen naar dit machineprofiel"
 
 msgid "Default process profile"
-msgstr "Standaard proces profiel"
+msgstr "Standaard procesprofiel"
 
 msgid "Default process profile when switching to this machine profile."
 msgstr "Standaard procesprofiel bij het overschakelen naar dit machineprofiel"
@@ -18517,7 +18536,7 @@ msgstr ""
 "\n"
 "Extra bruglagen helpen het uiterlijk en de betrouwbaarheid van bruggen te verbeteren, omdat de solide vulling beter wordt ondersteund. Dit is vooral nuttig bij snelle printers, waar de snelheden voor bruggen en solide vulling sterk verschillen. De extra bruglaag zorgt voor minder pillowing op bovenoppervlakken en voor minder loskomen van de externe bruglaag van de omringende perimeters.\n"
 "\n"
-"Het is over het algemeen aan te raden dit ten minste op 'Alleen externe bruggen' te zetten, tenzij er specifieke problemen met het geslicede model worden gevonden.\n"
+"Het is over het algemeen aan te raden dit ten minste op 'Alleen externe bruggen' te zetten, tenzij er specifieke problemen met het geslicete model worden gevonden.\n"
 "\n"
 "Opties:\n"
 "1. Uitgeschakeld - genereert geen tweede bruglagen. Dit is de standaardinstelling en is er om compatibiliteitsredenen\n"
@@ -18957,7 +18976,7 @@ msgid "Grab length"
 msgstr "Greeplengte"
 
 msgid "Extruder Color"
-msgstr "Extruder kleur"
+msgstr "Extruderkleur"
 
 msgid "Only used as a visual help on UI."
 msgstr "Wordt alleen gebruikt als een visuele weergave op de UI"
@@ -18977,7 +18996,7 @@ msgid ""
 msgstr ""
 "Het materiaal kan een volumeverandering ondergaan na het wisselen tussen de gesmolten en de kristallijne toestand. Deze instelling wijzigt alle extrusieflow van dit filament in de G-code evenredig. Het aanbevolen waardebereik ligt tussen 0,95 en 1,05. Mogelijk kunt u deze waarde afstemmen om een mooi vlak oppervlak te krijgen als er sprake is van lichte over- of onderextrusie.\n"
 "\n"
-"De uiteindelijke flow verhouding van het object is deze waarde vermenigvuldigd met de flow verhouding van het filament."
+"De uiteindelijke flowverhouding van het object is deze waarde vermenigvuldigd met de flowverhouding van het filament."
 
 # AI Translated
 msgid "Enable pressure advance"
@@ -19101,7 +19120,7 @@ msgstr ""
 "3. Om te voorkomen dat er wordt geprint met snelheden die VFA (fijne artefacten) op de buitenwanden veroorzaken"
 
 msgid "Layer time"
-msgstr "Laag tijd"
+msgstr "Laagtijd"
 
 msgid "The part cooling fan will be enabled for layers where the estimated time is shorter than this value. Fan speed is interpolated between the minimum and maximum fan speeds according to layer printing time."
 msgstr "De printkop ventilator wordt ingeschakeld voor lagen waarvan de geschatte printtijd korter is dan deze waarde. Ventilatorsnelheid wordt geïnterpoleerd tussen de minimale en maximale ventilatorsnelheden volgens de printtijd van de laag"
@@ -19179,7 +19198,7 @@ msgid "This setting is the volume of filament that can be melted and extruded pe
 msgstr "Deze instelling is het volume filament dat per seconde kan worden gesmolten en geëxtrudeerd. De afdruksnelheid wordt beperkt door de maximale volumetrische snelheid, in geval van een te hoge en onredelijke snelheidsinstelling. Deze waarde kan niet nul zijn."
 
 msgid "Filament load time"
-msgstr "Filament laadt tijd"
+msgstr "Laadtijd filament"
 
 # AI Translated
 # Needs human review: Unsettled glossary term (⚠) "Tool (printer)": this entry uses "tool"; align it once the term is settled.
@@ -19620,7 +19639,7 @@ msgstr ""
 "Zet op -1 om de standaardrichting van de solide vulling te volgen."
 
 msgid "Sparse infill density"
-msgstr "Vulling percentage"
+msgstr "Vulpercentage"
 
 # AI Translated
 #, no-c-format, no-boost-format
@@ -19938,10 +19957,10 @@ msgid "The first few layers are printed slower than normal. The speed is gradual
 msgstr "De eerste paar lagen worden langzamer dan normaal geprint. De snelheid wordt lineair opgevoerd over het opgegeven aantal lagen."
 
 msgid "First layer nozzle temperature"
-msgstr "Mondstuk temperatuur voor de eerste laag"
+msgstr "Mondstuktemperatuur voor de eerste laag"
 
 msgid "Nozzle temperature for printing the first layer with this filament"
-msgstr "Mondstuk temperatuur om de eerste laag mee te printen bij gebruik van dit filament"
+msgstr "Mondstuktemperatuur om de eerste laag mee te printen bij gebruik van dit filament"
 
 msgid "Full fan speed at layer"
 msgstr "Volledige snelheid op laag"
@@ -20293,7 +20312,7 @@ msgid "Printer configuration"
 msgstr "Printerconfiguratie"
 
 msgid "Nozzle type"
-msgstr "Mondstuk type"
+msgstr "Mondstuktype"
 
 msgid "The metallic material of the nozzle: This determines the abrasive resistance of the nozzle and what kind of filament can be printed."
 msgstr "Het type metaal van het mondstuk. Dit bepaalt de slijtvastheid van het mondstuk en wat voor soort filament kan worden geprint"
@@ -20493,7 +20512,7 @@ msgid "Enable this option if you want to use multiple bed types."
 msgstr "Schakel deze optie in als u meerdere printbedtypes wilt gebruiken."
 
 msgid "Label objects"
-msgstr "Label objecten"
+msgstr "Objecten labelen"
 
 msgid ""
 "Enable this to add comments into the G-code labeling print moves with what object they belong to, which is useful for the Octoprint CancelObject plug-in.\n"
@@ -20898,7 +20917,7 @@ msgid "The distance from the outside of a model where interlocking structures wi
 msgstr "De afstand vanaf de buitenzijde van een model waarbinnen geen vergrendelingsstructuren worden gegenereerd, gemeten in cellen."
 
 msgid "Ironing type"
-msgstr "Strijk type"
+msgstr "Strijktype"
 
 msgid "Ironing uses a small flow to print at the same height of a surface to make flat surfaces smoother. This setting controls which layers are being ironed."
 msgstr "Strijken gebruikt een lage flow om op dezelfde hoogte van een oppervlak te printen om platte oppervlakken gladder te maken. Deze instelling bepaalt op welke lagen het strijken wordt toegepast."
@@ -20934,7 +20953,7 @@ msgid "The distance to keep from the edges. A value of 0 sets this to half of th
 msgstr "De afstand die tot de randen wordt aangehouden. Bij een waarde van 0 wordt dit de helft van de mondstukdiameter."
 
 msgid "This is the print speed for ironing lines."
-msgstr "Dit is de print snelheid van de strijk lijnen"
+msgstr "Dit is de printsnelheid van de strijklijnen"
 
 # AI Translated
 msgid "Ironing angle offset"
@@ -21431,7 +21450,7 @@ msgid "The lowest printable layer height for the extruder. Used to limit the min
 msgstr "De laagst printbare laaghoogte voor de extruder. Wordt gebruikt om de minimale laaghoogte te beperken wanneer adaptieve laaghoogte is ingeschakeld."
 
 msgid "Min print speed"
-msgstr "Minimale print snelheid"
+msgstr "Minimale printsnelheid"
 
 # AI Translated
 msgid "The minimum print speed to which the printer slows down to maintain the minimum layer time defined above when the slowdown for better layer cooling is enabled."
@@ -21453,7 +21472,7 @@ msgid "Orca Slicer can upload G-code files to a printer host. This field must co
 msgstr "Orca Slicer kan G-codebestanden uploaden naar een printerhost. Dit veld moet het type host bevatten."
 
 msgid "Nozzle volume"
-msgstr "Mondstuk volume"
+msgstr "Mondstukvolume"
 
 msgid "Volume of nozzle between the filament cutter and the end of the nozzle"
 msgstr "Volume van het mondstuk tussen de filamentsnijder en het uiteinde van het mondstuk"
@@ -21667,7 +21686,7 @@ msgid "Raft expansion"
 msgstr "Vlot (raft) expansie"
 
 msgid "This expands all raft layers in XY plane."
-msgstr "Dit vergroot alle raft lagen in het XY vlak."
+msgstr "Dit vergroot alle raftlagen in het XY vlak."
 
 msgid "First layer density"
 msgstr "Dichtheid van de eerste laag"
@@ -21927,7 +21946,7 @@ msgid "Disable generating of the M73: Set remaining print time in the final G-co
 msgstr "Schakel het genereren van M73 uit: stel de resterende printtijd in de uiteindelijke G-code in."
 
 msgid "Seam position"
-msgstr "Naad positie"
+msgstr "Naadpositie"
 
 msgid "This is the starting position for each part of the outer wall."
 msgstr "Dit is de startpositie voor ieder deel van de buitenste wand."
@@ -22020,7 +22039,7 @@ msgstr ""
 
 # AI Translated
 msgid "Scarf joint flow ratio"
-msgstr "Flow verhouding schuine naad"
+msgstr "Flowverhouding schuine naad"
 
 # AI Translated
 msgid "This factor affects the amount of material for scarf joints."
@@ -22294,7 +22313,7 @@ msgstr "Startflow verhouding van de spiraal"
 # AI Translated
 #, no-c-format, no-boost-format
 msgid "Sets the starting flow ratio while transitioning from the last bottom layer to the spiral. Normally the spiral transition scales the flow ratio from 0% to 100% during the first loop which can in some cases lead to under extrusion at the start of the spiral."
-msgstr "Stelt de flow verhouding in bij de overgang van de laatste onderlaag naar de spiraal. Normaal schaalt de spiraalovergang de flow verhouding tijdens de eerste lus van 0% naar 100%, wat in sommige gevallen tot onderextrusie aan het begin van de spiraal kan leiden."
+msgstr "Stelt de flowverhouding in bij de overgang van de laatste onderlaag naar de spiraal. Normaal schaalt de spiraalovergang de flowverhouding tijdens de eerste lus van 0% naar 100%, wat in sommige gevallen tot onderextrusie aan het begin van de spiraal kan leiden."
 
 # AI Translated
 msgid "Spiral finishing flow ratio"
@@ -22303,7 +22322,7 @@ msgstr "Eindflow verhouding van de spiraal"
 # AI Translated
 #, no-c-format, no-boost-format
 msgid "Sets the finishing flow ratio while ending the spiral. Normally the spiral transition scales the flow ratio from 100% to 0% during the last loop which can in some cases lead to under extrusion at the end of the spiral."
-msgstr "Stelt de flow verhouding in bij het beëindigen van de spiraal. Normaal schaalt de spiraalovergang de flow verhouding tijdens de laatste lus van 100% naar 0%, wat in sommige gevallen tot onderextrusie aan het einde van de spiraal kan leiden."
+msgstr "Stelt de flowverhouding in bij het beëindigen van de spiraal. Normaal schaalt de spiraalovergang de flowverhouding tijdens de laatste lus van 100% naar 0%, wat in sommige gevallen tot onderextrusie aan het einde van de spiraal kan leiden."
 
 msgid ""
 "If smooth or traditional mode is selected, a timelapse video will be generated for each print. After each layer is printed, a snapshot is taken with the chamber camera. All of these snapshots are composed into a timelapse video when printing completes.\n"
@@ -22724,7 +22743,7 @@ msgid "XY separation between an object and its support at the first layer."
 msgstr "XY-afstand tussen een object en zijn ondersteuning op de eerste laag."
 
 msgid "Pattern angle"
-msgstr "Patroon hoek"
+msgstr "Patroonhoek"
 
 msgid "Use this setting to rotate the support pattern on the horizontal plane."
 msgstr "Gebruik deze instelling om het support patroon op het horizontale vlak te roteren."
@@ -22838,7 +22857,7 @@ msgid "This is the speed for support interfaces."
 msgstr "Dit is de snelheid voor het printen van de support interfaces."
 
 msgid "Base pattern"
-msgstr "Basis patroon"
+msgstr "Basispatroon"
 
 # AI Translated
 msgid ""
@@ -22871,7 +22890,7 @@ msgid "Rectilinear Interlaced"
 msgstr "Rechtlijnig verspringend"
 
 msgid "Base pattern spacing"
-msgstr "Basis patroon afstand"
+msgstr "Basispatroon afstand"
 
 msgid "This determines the spacing between support lines."
 msgstr "Dit bepaald de ruimte tussen de support lijnen."
@@ -22931,7 +22950,7 @@ msgid "Support layer uses layer height independent with object layer. This is to
 msgstr "De ondersteuningslaag gebruikt een laaghoogte die onafhankelijk is van die van het object. Zo kunt u de Z-ruimte aanpassen en printtijd besparen. Deze optie is ongeldig wanneer de prime toren is ingeschakeld."
 
 msgid "Threshold angle"
-msgstr "Drempel hoek"
+msgstr "Drempelhoek"
 
 msgid ""
 "Support will be generated for overhangs whose slope angle is below the threshold. The smaller this value is, the steeper the overhang that can be printed without support.\n"
@@ -23262,7 +23281,7 @@ msgid "Chamber minimal temperature"
 msgstr "Minimale kamertemperatuur"
 
 msgid "Nozzle temperature after the first layer"
-msgstr "Mondstuk temperatuur voor de lagen na de eerste laag"
+msgstr "Mondstuktemperatuur voor de lagen na de eerste laag"
 
 msgid "Detect thin walls"
 msgstr "Detecteer dunne wanden"
@@ -23366,7 +23385,7 @@ msgid "This moves the nozzle along the last extrusion path when retracting to cl
 msgstr "Dit beweegt het mondstuk langs het laatste extrusiepad bij het terugtrekken (retraction) om eventueel gelekt materiaal op het mondstuk te reinigen. Dit kan \"blobs\" minimaliseren bij het printen van een nieuw onderdeel na het verplaatsen"
 
 msgid "Wipe distance"
-msgstr "Veeg afstand"
+msgstr "Veegafstand"
 
 # AI Translated
 msgid ""
@@ -24125,16 +24144,16 @@ msgid "Scale the model by a float factor."
 msgstr "Schaal het model met een float-factor"
 
 msgid "Load General Settings"
-msgstr "Standaard instellingen laden"
+msgstr "Standaardinstellingen laden"
 
 msgid "Load process/machine settings from the specified file."
 msgstr "Proces/machine instellingen laden vanuit een gekozen bestand"
 
 msgid "Load Filament Settings"
-msgstr "Filament instellingen laden"
+msgstr "Filamentinstellingen laden"
 
 msgid "Load filament settings from the specified file list."
-msgstr "Filament instellingen laden vanuit een bestandslijst"
+msgstr "Filamentinstellingen laden vanuit een bestandslijst"
 
 # AI Translated
 msgid "Skip Objects"
@@ -24669,7 +24688,7 @@ msgstr "Bronbestandsnaam van het eerste object."
 
 # AI Translated
 msgid "Name of the plate sliced."
-msgstr "Naam van het geslicede printbed."
+msgstr "Naam van het geslicete printbed."
 
 # AI Translated
 msgid "The vector has two elements: X and Y coordinate of the point. Values in mm."
@@ -24887,7 +24906,7 @@ msgstr "Mondstukvolumetypes"
 # AI Translated
 #. TRN The quoted values are G-code identifiers; keep them in English.
 msgid "Nozzle volume types indexed by nozzle ID, such as \"Standard\" or \"High Flow\"."
-msgstr "Typen mondstuk volume, geïndexeerd op mondstuk-ID, zoals \"Standard\" of \"High Flow\"."
+msgstr "Typen mondstukvolume, geïndexeerd op mondstuk-ID, zoals \"Standard\" of \"High Flow\"."
 
 # AI Translated
 msgid "Retraction distance used when cutting filament."
@@ -25048,7 +25067,7 @@ msgstr "Oude extrudervariant"
 # AI Translated
 #. TRN The quoted value is a G-code identifier; keep it in English.
 msgid "Extruder type and nozzle volume type of the outgoing extruder, such as \"Direct Drive High Flow\"."
-msgstr "Extrudertype en type mondstuk volume van de uitgaande extruder, zoals \"Direct Drive High Flow\"."
+msgstr "Extrudertype en type mondstukvolume van de uitgaande extruder, zoals \"Direct Drive High Flow\"."
 
 # AI Translated
 msgid "New extruder variant"
@@ -25057,7 +25076,7 @@ msgstr "Nieuwe extrudervariant"
 # AI Translated
 #. TRN The quoted value is a G-code identifier; keep it in English.
 msgid "Extruder type and nozzle volume type of the incoming extruder, such as \"Direct Drive High Flow\"."
-msgstr "Extrudertype en type mondstuk volume van de inkomende extruder, zoals \"Direct Drive High Flow\"."
+msgstr "Extrudertype en type mondstukvolume van de inkomende extruder, zoals \"Direct Drive High Flow\"."
 
 # AI Translated
 msgid "Filament nozzle-change retract length"
@@ -26261,7 +26280,7 @@ msgstr "We hebben de beste stroomverhouding voor je gevonden"
 
 # AI Translated
 msgid "Flow Ratio"
-msgstr "Flow verhouding"
+msgstr "Flowverhouding"
 
 msgid "Please input a valid value (0.0 < flow ratio < 2.0)"
 msgstr "Voer een geldige waarde in (0,0 < flow ratio < 2,0)"
@@ -26340,7 +26359,7 @@ msgid "Nozzle Flow"
 msgstr "Mondstukflow"
 
 msgid "Filament position"
-msgstr "filament positie"
+msgstr "filamentpositie"
 
 msgid "Filament For Calibration"
 msgstr "Filament voor kalibratie"
@@ -33912,29 +33931,29 @@ msgid "Horizontal slider - Move to last position"
 msgstr "Horizontale schuifregelaar - Naar de laatste positie"
 
 msgid "Camera view - Default"
-msgstr "Camera hoek - Standaard"
+msgstr "Camerahoek - Standaard"
 
 msgid "Camera view - Top"
-msgstr "Camera hoek - Bovenkant"
+msgstr "Camerahoek - Bovenkant"
 
 msgid "Camera view - Bottom"
-msgstr "Camera hoek - Onderkant"
+msgstr "Camerahoek - Onderkant"
 
 msgid "Camera view - Front"
-msgstr "Camera hoek - Voorkant"
+msgstr "Camerahoek - Voorkant"
 
 msgid "Camera view - Behind"
-msgstr "Camera hoek - Achter"
+msgstr "Camerahoek - Achter"
 
 msgid "Camera Angle - Left side"
-msgstr "Camera hoek - Linker zijde"
+msgstr "Camerahoek - Linker zijde"
 
 msgid "Camera Angle - Right side"
-msgstr "Camera hoek - Rechter zijde"
+msgstr "Camerahoek - Rechter zijde"
 
 # AI Translated
 msgid "Camera view - Current plate"
-msgstr "Camera hoek - Huidig printbed"
+msgstr "Camerahoek - Huidig printbed"
 
 # AI Translated
 msgid "Zoom in"

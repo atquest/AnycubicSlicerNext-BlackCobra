@@ -35,6 +35,7 @@ add_executable(${_TEST_NAME}_tests
     test_network_versions.cpp
     test_theme_colors.cpp
     test_packed_moves.cpp
+    test_print_time_text.cpp
     test_orca_cloud_agent.cpp
     test_action_source.cpp
     test_option_state_registry.cpp
