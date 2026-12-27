@@ -128,13 +128,16 @@ bool input(const char* id, const std::string& hint, std::string& value, bool& ac
 
 void TimePanel::render_inputs(Plater& plater, float width, float scale)
 {
-    // A valid value applies while it is being typed. Leaving a field brings back the value in use.
-    const std::optional<int> start  = plater.print_start_minute();
-    const std::optional<int> warmup = plater.warmup_minutes();
-    if (!m_start_active)
-        m_start_text = start ? minute_of_day_text(*start) : std::string();
-    if (!m_warmup_active)
-        m_warmup_text = warmup ? std::to_string(*warmup) : std::string();
+    // A valid value applies while it is being typed. Text that is no valid value brings back the value from before the
+    // typing, so that leaving the field does not keep a part of it: the "9" of "90" minutes.
+    if (!m_start_active) {
+        m_start_before = plater.print_start_minute();
+        m_start_text   = m_start_before ? minute_of_day_text(*m_start_before) : std::string();
+    }
+    if (!m_warmup_active) {
+        m_warmup_before = plater.warmup_minutes();
+        m_warmup_text   = m_warmup_before ? std::to_string(*m_warmup_before) : std::string();
+    }
 
     // TRN Label of a field for the time of day at which the print will be started.
     const std::string start_label = _u8L("Start time");
@@ -152,8 +155,8 @@ void TimePanel::render_inputs(Plater& plater, float width, float scale)
     // TRN Shown in the start time field when the print starts right away.
     if (input("##print_start_time", _u8L_CONTEXT("now", "Start time"), m_start_text, m_start_active, start_width, scale)) {
         const bool cleared = m_start_text.find_first_not_of(' ') == std::string::npos;
-        if (const std::optional<int> minute = PrintTime::parse_minute_of_day(m_start_text); minute || cleared)
-            plater.set_print_start_minute(minute);
+        const std::optional<int> minute = PrintTime::parse_minute_of_day(m_start_text);
+        plater.set_print_start_minute(minute || cleared ? minute : m_start_before);
     }
 
     // On the next line when both do not fit next to each other.
@@ -168,8 +171,7 @@ void TimePanel::render_inputs(Plater& plater, float width, float scale)
     ImGui::SameLine(0.f, gap);
     if (input("##print_warmup_time", "?", m_warmup_text, m_warmup_active, warmup_width, scale)) {
         const std::optional<int> minutes = parse_warmup_minutes(m_warmup_text);
-        if (minutes || m_warmup_text.empty())
-            plater.set_warmup_minutes(minutes);
+        plater.set_warmup_minutes(minutes || m_warmup_text.empty() ? minutes : m_warmup_before);
     }
 }
 
