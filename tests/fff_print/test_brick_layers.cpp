@@ -269,7 +269,7 @@ TEST_CASE("The preview knows the height of a layer with raised walls", "[BrickLa
         if (move.type != EMoveType::Extrude || move.extrusion_role != erPerimeter)
             return true;
         // Only the setting makes a difference here, without it nothing changes.
-        const double print_z = layers[move.layer_id - 1]->print_z;
+        const double print_z = layers.at(move.layer_id)->print_z;
         CHECK_THAT(move.print_z, WithinAbs(on ? print_z : 0., 1e-4));
         above += move.position.z() > print_z + 0.05;
         return true;
