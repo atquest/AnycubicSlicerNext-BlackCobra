@@ -4,6 +4,7 @@
 #include <Windows.h>
 #endif
 
+#include "BrickLayers.hpp"
 #include "PrintBase.hpp"
 #include <utility>
 #include <string>
@@ -2435,6 +2436,9 @@ StringObjectException Print::validate(std::vector<StringObjectException> *warnin
         if (m_config.enable_wrapping_detection)
             warn(L("A prime tower is required for clumping detection; otherwise, there may be flaws on the model."), "enable_prime_tower");
     }
+
+    if (const std::string reason = brick_layers_obstacle(*this); !reason.empty())
+        warn(reason, "brick_layers");
 
     if (m_config.spiral_mode) {
         size_t total_copies_count = 0;
@@ -6077,6 +6081,7 @@ const std::string PrintStatistics::TotalFilamentUsedWipeTowerValueMask = "; tota
 #define JSON_EXTRUSION_HEIGHT                  "height"
 #define JSON_EXTRUSION_ROLE                    "role"
 #define JSON_EXTRUSION_NO_EXTRUSION            "no_extrusion"
+#define JSON_EXTRUSION_Z_RAISE                 "z_raise"
 #define JSON_EXTRUSION_LOOP_ROLE               "loop_role"
 
 
@@ -6170,6 +6175,8 @@ static void to_json(json& j, const ExtrusionPath& extrusion_path) {
     j[JSON_EXTRUSION_HEIGHT] = extrusion_path.height;
     j[JSON_EXTRUSION_ROLE] = extrusion_path.role();
     j[JSON_EXTRUSION_NO_EXTRUSION] = extrusion_path.is_force_no_extrusion();
+    if (extrusion_path.z_raise > 0.f)
+        j[JSON_EXTRUSION_Z_RAISE] = extrusion_path.z_raise;
 }
 
 static bool convert_extrusion_to_json(json& entity_json, json& entity_paths_json, const ExtrusionEntity* extrusion_entity) {
@@ -6447,6 +6454,7 @@ static void from_json(const json& j, ExtrusionPath& extrusion_path) {
     extrusion_path.height                 =    j[JSON_EXTRUSION_HEIGHT];
     extrusion_path.set_extrusion_role(j[JSON_EXTRUSION_ROLE]);
     extrusion_path.set_force_no_extrusion(j[JSON_EXTRUSION_NO_EXTRUSION]);
+    extrusion_path.z_raise = j.value(JSON_EXTRUSION_Z_RAISE, 0.f);
 }
 
 static bool convert_extrusion_from_json(const json& entity_json, ExtrusionEntityCollection& entity_collection) {

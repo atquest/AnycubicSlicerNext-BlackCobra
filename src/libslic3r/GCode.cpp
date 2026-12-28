@@ -1,6 +1,7 @@
 #include "ArcFitter.hpp"
 #include <tuple>
 #include "BoundingBox.hpp"
+#include "BrickLayers.hpp"
 #include "Circle.hpp"
 #include "Config.hpp"
 #include "GCode/GCodeProcessor.hpp"
@@ -4685,6 +4686,9 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
                     assert(final_extruder_id != (unsigned int)-1);
                 }
                 print.throw_if_canceled();
+                // The next object starts from the bed again.
+                m_raised_walls_z = 0.;
+                m_at_raised_wall = false;
                 this->set_origin(unscale((*print_object_instance_sequential_active)->shift));
                 this->on_set_origin((*print_object_instance_sequential_active)->print_object,
                                     (*print_object_instance_sequential_active)->shift);
@@ -7818,6 +7822,10 @@ LayerResult GCode::process_layer(
                     // ironing
                     gcode += this->extrude_infill(print,by_region_specific, true);
                 }
+                for (size_t island_idx : island_order) {
+                    ObjectByExtruder::Island &island = islands[island_idx];
+                    gcode += this->extrude_raised_walls(print, is_anything_overridden ? island.by_region_per_copy(by_region_per_copy_cache, static_cast<unsigned int>(instance_to_print.instance_id), extruder_id, print_wipe_extrusions != 0) : island.by_region);
+                }
 
                 if (this->config().gcode_label_objects) {
                     gcode += std::string("; stop printing object ") +
@@ -8114,6 +8122,7 @@ LayerResult GCode::process_layer(
                         gcode += this->extrude_perimeters(print, by_region_specific, first_layer, true);
                         // ironing
                         gcode += this->extrude_infill(print, by_region_specific, true);
+                        gcode += this->extrude_raised_walls(print, by_region_specific);
                     }
                 }
 
@@ -8592,7 +8601,7 @@ std::string GCode::extrude_loop(const ExtrusionLoop&                       loop_
     // axis into the previous layer's wall at the seam (0.28 mm at 45 degrees per
     // 0.2 mm layer); with an aligned seam that ram repeats at the same spot on
     // every layer and knocks the part loose.
-    bool enable_seam_slope = ((seam_scarf_type == SeamScarfType::External && !is_hole) || seam_scarf_type == SeamScarfType::All) &&
+    bool enable_seam_slope = !is_raised_wall(loop) && ((seam_scarf_type == SeamScarfType::External && !is_hole) || seam_scarf_type == SeamScarfType::All) &&
         !m_config.spiral_mode && !m_config.belt_printer.value &&
         (loop.role() == erExternalPerimeter || (loop.role() == erPerimeter && m_config.seam_slope_inner_walls)) &&
         layer_id() > 0;
@@ -8993,11 +9002,11 @@ std::string GCode::extrude_perimeters(const Print &print, const std::vector<Obje
             // already down and belong in the prefix an inward wipe may land on.
             if (wipe_support && defer_unsupported && unsupported_loops_only)
                 for (const ExtrusionEntity* ee : region.perimeters)
-                    if (!waits_for_infill(ee))
+                    if (!waits_for_infill(ee) && !is_raised_wall(*ee))
                         wipe_support->append(*ee);
 
             for (const ExtrusionEntity* ee : region.perimeters) {
-                if (defer_unsupported && waits_for_infill(ee) != unsupported_loops_only)
+                if (is_raised_wall(*ee) || (defer_unsupported && waits_for_infill(ee) != unsupported_loops_only))
                     continue;
                 gcode += this->extrude_entity(*ee, "perimeter", -1., region.perimeters,
                                              wipe_support ? &*wipe_support : nullptr);
@@ -9006,6 +9015,28 @@ std::string GCode::extrude_perimeters(const Print &print, const std::vector<Obje
             }
         }
     return gcode;
+}
+
+std::string GCode::extrude_raised_walls(const Print &print, const std::vector<ObjectByExtruder::Island::Region> &by_region)
+{
+    std::string gcode;
+    for (const ObjectByExtruder::Island::Region &region : by_region) {
+        if (std::none_of(region.perimeters.begin(), region.perimeters.end(), [](const ExtrusionEntity *ee) { return is_raised_wall(*ee); }))
+            continue;
+        m_config.apply(print.get_print_region(&region - &by_region.front()).config());
+        for (const ExtrusionEntity *ee : region.perimeters)
+            if (is_raised_wall(*ee))
+                gcode += this->extrude_entity(*ee, "perimeter", -1., region.perimeters);
+    }
+    return gcode;
+}
+
+bool GCode::travels_over_raised_walls(const Point &target) const
+{
+    if (m_raised_walls_z < m_nominal_z + EPSILON)
+        return false;
+    return m_at_raised_wall || !m_last_pos_defined ||
+           (target - m_last_pos.to_point()).cast<double>().norm() > scale_(FILAMENT_CONFIG(retraction_minimum_travel));
 }
 
 // Chain the paths hierarchically by a greedy algorithm to minimize a travel distance.
@@ -9387,6 +9418,9 @@ std::string GCode::_extrude_piece(const ExtrusionPath &path, const std::string &
         return lerp(m_nominal_z - height, m_nominal_z, z_ratio);
     };
 
+    // Raised walls are printed above their layer. For all other paths this is the height of the layer.
+    const double path_z = m_nominal_z + path.z_raise;
+
     bool slope_need_z_travel = false;
     if (sloped != nullptr && !sloped->is_flat()) {
         auto target_z = get_sloped_z(sloped->slope_begin.z_ratio);
@@ -9405,6 +9439,8 @@ std::string GCode::_extrude_piece(const ExtrusionPath &path, const std::string &
             z =  get_sloped_z(sloped->slope_begin.z_ratio);
         } else if (path.z_contoured && !path.polyline.lines().empty()) {
             z = unscale_(path.polyline.lines().begin()->a.z()) + m_nominal_z;
+        } else if (path.z_raise > 0.f || this->travels_over_raised_walls(first_point)) {
+            z = std::max(path_z, m_raised_walls_z);
         }
 
         // The writer's first-layer test judges the travel like the path it leads to.
@@ -9416,7 +9452,7 @@ std::string GCode::_extrude_piece(const ExtrusionPath &path, const std::string &
         if (!slope_need_z_travel && (_last_pos_undefined || m_need_change_layer_lift_z)) {
             const std::string z_sync_comment = _last_pos_undefined ?
                 "ensure Z matches planned layer height" : ""; // no comment for normal layer-Z lift
-            gcode += this->writer().travel_to_z(m_nominal_z, z_sync_comment, true);
+            gcode += this->writer().travel_to_z(path_z, z_sync_comment, true);
         }
         m_need_change_layer_lift_z = false;
     }
@@ -9432,8 +9468,8 @@ std::string GCode::_extrude_piece(const ExtrusionPath &path, const std::string &
     if (!path.z_contoured && sloped == nullptr) {
         double current_z = m_writer.get_position().z();
         if (GCodeFormatter::quantize_xyz(current_z, m_config.high_precision_gcode.value) !=
-            GCodeFormatter::quantize_xyz(m_nominal_z, m_config.high_precision_gcode.value)) {
-            gcode += this->writer().travel_to_z(m_nominal_z, "reset Z after contouring", true);
+            GCodeFormatter::quantize_xyz(path_z, m_config.high_precision_gcode.value)) {
+            gcode += this->writer().travel_to_z(path_z, path.z_raise > 0.f ? "set Z for raised wall" : "reset Z after contouring", true);
         }
     }
 
@@ -10370,6 +10406,9 @@ std::string GCode::_extrude_piece(const ExtrusionPath &path, const std::string &
       m_last_notgapfill_extrusion_role = path.role();
     }
 
+    m_at_raised_wall = path.z_raise > 0.f;
+    if (m_at_raised_wall)
+        m_raised_walls_z = path_z;
     this->set_last_pos(path.last_point());
     return gcode;
 }
@@ -10712,7 +10751,8 @@ std::string GCode::travel_to(const Point& point, ExtrusionRole role, std::string
                 for (size_t i = 1; i < travel.size(); ++i) {
                     const Vec2d dest2d = this->point_to_gcode(travel.points[i]);
                     if (i == 1 && layer_z_first) {
-                        gcode += m_writer.travel_to_xyz(Vec3d(dest2d.x(), dest2d.y(), m_nominal_z), comment, m_need_change_layer_lift_z);
+                        const double leg_z = this->travels_over_raised_walls(point) ? std::max<double>(m_nominal_z, m_raised_walls_z) : m_nominal_z;
+                        gcode += m_writer.travel_to_xyz(Vec3d(dest2d.x(), dest2d.y(), leg_z), comment, m_need_change_layer_lift_z);
                         m_need_change_layer_lift_z = false;
                     } else if (i == travel.size() - 1 && (z != DBL_MAX || !layer_z_first)) {
                         gcode += m_writer.travel_to_xyz(Vec3d(dest2d.x(), dest2d.y(), target_z), comment, m_need_change_layer_lift_z);

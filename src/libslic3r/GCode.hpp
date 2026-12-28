@@ -663,6 +663,10 @@ protected:
 		const size_t                     				 single_object_instance_idx);
 
     std::string     extrude_perimeters(const Print& print, const std::vector<ObjectByExtruder::Island::Region>& by_region, bool is_first_layer, bool is_infill_first, bool unsupported_loops_only = false);
+    // The walls that stick out above the layer. Nothing else of the object may follow them in this layer.
+    std::string     extrude_raised_walls(const Print& print, const std::vector<ObjectByExtruder::Island::Region>& by_region);
+    // Whether the coming travel has to stay above the raised walls that are already printed.
+    bool            travels_over_raised_walls(const Point& target) const;
     std::string     extrude_infill(const Print& print, const std::vector<ObjectByExtruder::Island::Region>& by_region, bool ironing);
     std::string     extrude_support(const ExtrusionEntityCollection& support_fills, const ExtrusionRole support_extrusion_role);
 
@@ -935,6 +939,9 @@ protected:
     Print* m_curr_print = nullptr;
     unsigned int m_toolchange_count;
     coordf_t m_nominal_z;
+    // Brick layers: top of the last raised wall, and whether the nozzle still is at that height.
+    double   m_raised_walls_z = 0.;
+    bool     m_at_raised_wall = false;
     // Mixed-color sublayer state. Non-zero only while emitting a mixed slot's sub-layer:
     // scales extrusion flow to the sub-layer's share of the nominal layer height, and
     // reports that sub-height as the effective extrusion height. Reset to 0 afterwards.

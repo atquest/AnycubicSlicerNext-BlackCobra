@@ -1,3 +1,4 @@
+#include "BrickLayers.hpp"
 #include "ExPolygon.hpp"
 #include "Config.hpp"
 #include "Exception.hpp"
@@ -620,6 +621,9 @@ void PrintObject::make_perimeters()
     );
     m_print->throw_if_canceled();
     BOOST_LOG_TRIVIAL(debug) << "Generating perimeters in parallel - end";
+
+    make_brick_layers(*this, [this]() { m_print->throw_if_canceled(); });
+    m_print->throw_if_canceled();
 
     this->set_done(posPerimeters);
 }
@@ -1496,6 +1500,7 @@ bool PrintObject::invalidate_state_by_config_options(
         } else if (
                opt_key == "wall_loops"
             || opt_key == "alternate_extra_wall"
+            || opt_key == "brick_layers"
             || opt_key == "top_one_wall_type"
             || opt_key == "min_width_top_surface"
             || opt_key == "only_one_wall_first_layer"
@@ -1860,6 +1865,11 @@ bool PrintObject::invalidate_state_by_config_options(
             || opt_key == "belt_purge_tower_object") {
             invalidated |= m_print->invalidate_step(psWipeTower);
             invalidated |= m_print->invalidate_step(psGCodeExport);
+            // Brick layers do not go together with purging into the object.
+            if (opt_key == "flush_into_infill" || opt_key == "flush_into_objects")
+                for (size_t region_id = 0; region_id < this->num_printing_regions(); ++region_id)
+                    if (this->printing_region(region_id).config().brick_layers)
+                        steps.emplace_back(posPerimeters);
         } else {
             // for legacy, if we can't handle this option let's invalidate all steps
             this->invalidate_all_steps();

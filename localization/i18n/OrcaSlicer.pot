@@ -12072,6 +12072,31 @@ msgstr ""
 msgid "Change extrusion role G-code"
 msgstr ""
 
+msgid "Brick layers"
+msgstr ""
+
+msgid ""
+"Moves every second wall, counted from the outer wall, up by half a layer. The seams between the layers then no longer lie at the same height in all walls, like in brickwork. This is meant to make a print stronger between its layers.\n"
+"\n"
+"The outer wall stays as it is. At least two walls are needed, three or more make better use of it. Slopes, overhangs and the walls below top surfaces are printed as usual.\n"
+"\n"
+"Has no effect when one and a half times the layer height is more than the nozzle diameter, in layers with more than one filament, in spiral vase mode, or when purging into the object.\n"
+"\n"
+"Experimental: try it on a small print first."
+msgstr ""
+
+msgid "Brick layers have no effect in spiral vase mode, on a belt printer, or when purging into the object."
+msgstr ""
+
+msgid "Brick layers have no effect with less than two walls."
+msgstr ""
+
+msgid "Brick layers have no effect at this layer height: one and a half times the layer height has to fit in the nozzle diameter."
+msgstr ""
+
+msgid "Brick layers need at least two walls and do not work in spiral vase mode."
+msgstr ""
+
 msgid "Post-processing Scripts"
 msgstr ""
 

@@ -143,6 +143,7 @@ std::map<std::string, std::vector<SimpleSettingData>> SettingsFactory::PART_CATE
        {"zaa_min_z", "", 4}}},
      {L("Strength"),
       {{"wall_loops", "", 1},
+       {"brick_layers", "", 1},
        {"top_shell_layers", L("Top solid layers"), 1},
        {"top_shell_thickness", L("Top minimum shell thickness"), 1},
        {"top_surface_density", L("Top Surface Density"), 1},

@@ -44,6 +44,11 @@ static bool contour_extrusion_path(LayerRegion *region, const sla::IndexedMesh &
 	}
 	
 	Layer *layer = region->layer();
+	// A brick wall starts or ends halfway a layer, the limits below only hold for a bead that fills its layer.
+	if (path.z_raise > 0.f || (region->region().config().brick_layers && std::abs(path.height - layer->height) > EPSILON)) {
+		return false;
+	}
+
 	coordf_t mesh_slice_z = layer->slice_z + mesh.ground_level();
 	coordf_t min_z = region->region().config().zaa_min_z;
 

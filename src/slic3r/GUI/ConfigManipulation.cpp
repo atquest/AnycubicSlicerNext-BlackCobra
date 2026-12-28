@@ -1159,6 +1159,9 @@ void ConfigManipulation::toggle_print_fff_options(DynamicPrintConfig *config, in
     for (auto el : {"zaa_minimize_perimeter_height", "zaa_min_z", "zaa_dont_alternate_fill_direction", "ironing_expansion"})
         toggle_line(el, has_zaa, -1, _L("Enable Z contouring to use this setting."));
 
+    const bool can_have_brick_layers = config->opt_int("wall_loops") > 1 && !config->opt_bool("spiral_mode");
+    toggle_field("brick_layers", can_have_brick_layers, -1, _L("Brick layers need at least two walls and do not work in spiral vase mode."));
+
     bool have_sequential_printing = (config->opt_enum<PrintSequence>("print_sequence") == PrintSequence::ByObject);
     // for (auto el : { "extruder_clearance_radius", "extruder_clearance_height_to_rod", "extruder_clearance_height_to_lid" })
     //     toggle_field(el, have_sequential_printing);
