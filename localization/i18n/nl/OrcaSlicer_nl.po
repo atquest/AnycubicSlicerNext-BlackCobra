@@ -7984,17 +7984,21 @@ msgstr "Nee"
 msgid "%s will be closed before creating a new model. Do you want to continue?"
 msgstr "%s wordt gesloten voordat een nieuw model wordt gemaakt. Wilt u doorgaan?"
 
+# AI Translated
 msgid "Print all"
-msgstr "Print alles"
+msgstr "Alles printen"
 
+# AI Translated
 msgid "Print plate"
-msgstr "Printplaat"
+msgstr "Printbed printen"
 
+# AI Translated
 msgid "Export plate sliced file"
-msgstr "Exporteer plate sliced bestand"
+msgstr "Geslicet printbed exporteren"
 
+# AI Translated
 msgid "Export all sliced file"
-msgstr "Alle sliced bestanden exporteren"
+msgstr "Alle geslicete printbedden exporteren"
 
 msgid "Export G-code file"
 msgstr "G-codebestand exporteren"
@@ -8007,8 +8011,9 @@ msgstr "Printen"
 msgid "Send"
 msgstr "Versturen"
 
+# AI Translated
 msgid "Send all"
-msgstr "Alles verzenden"
+msgstr "Alles versturen"
 
 msgid "Send to Multi-device"
 msgstr "Naar meerdere apparaten verzenden"
