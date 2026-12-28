@@ -191,6 +191,17 @@ cancels the pending minimum (`:1715-1723`); an explicit size change cancels the 
 keeps the pending minimum (`:1384-1396`). `wxWindow::Fit()` never takes this path, so a hint-less GTK3
 dialog keeps whatever was measured with the stale style cache.
 
+**GTK deferred show [source]** (X11, `src/gtk/toplevel.cpp`). A hidden window whose *total* size was set last
+(`SetSize`, `wxWindow::Fit()`) keeps `m_deferShowAllowed` (`:1382`); `Show()` then realizes it at a
+temporary 2x1 allocation and waits for the WM's `_NET_FRAME_EXTENTS` (`:1146-1230`). If the WM reports the
+extents a second time with other values, `GTKUpdateDecorSize` (`:1615`) resizes the window from that
+temporary size and it becomes a few pixels large. This happens for a window created while no frame size is
+cached, which is the case after another dialog was hidden. `SetClientSize()` (`:1436`), and with it every
+sizer-fitting call, switches the deferral off. On GTK `DPIDialog::Fit()` therefore sets the size it fitted
+again as client size. It still sets no minimum and is not replayed. It must not forward to
+`GetSizer()->Fit(this)`: that ignores the window's minimum size and is replayed at show, which resizes
+dialogs such as `PreferencesDialog`. A plain `wxDialog` or `DPIFrame` has no such guard.
+
 **GTK size hints [source].** WM min/max geometry hints are set only for `wxRESIZE_BORDER` windows; a
 non-resizable dialog is sized through `gtk_widget_set_size_request` in `DoSetSize`
 (`toplevel.cpp:1485-1503, 1399-1407`). Either way the min comes from `SetSizeHints`.

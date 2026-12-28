@@ -48,6 +48,21 @@ std::string duration_text(double seconds)
     return format(_u8L("%1% min"), duration.minutes);
 }
 
+std::string exact_duration_text(double seconds)
+{
+    if (seconds > 0. && seconds < 1.)
+        // TRN A duration of less than a second.
+        return _u8L("<1 s");
+    const long whole = std::lround(seconds);
+    if (whole >= 3600)
+        return duration_text(seconds);
+    if (whole >= 60)
+        // TRN A duration in minutes and seconds, for example "53 min 09 s".
+        return format(_u8L("%1% min %2% s"), whole / 60, two_digits(int(whole % 60)));
+    // TRN A duration in seconds.
+    return format(_u8L("%1% s"), whole);
+}
+
 std::string clock_text(std::time_t time) { return date_time_text(time, "%H:%M"); }
 
 std::string finish_text(const PrintTime::FinishTime& finish)

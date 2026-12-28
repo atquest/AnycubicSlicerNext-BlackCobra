@@ -8595,6 +8595,20 @@ msgstr ""
 msgid "%1% min"
 msgstr ""
 
+#. TRN A duration of less than a second.
+msgid "<1 s"
+msgstr ""
+
+#. TRN A duration in minutes and seconds, for example "53 min 09 s".
+#, possible-boost-format
+msgid "%1% min %2% s"
+msgstr ""
+
+#. TRN A duration in seconds.
+#, possible-boost-format
+msgid "%1% s"
+msgstr ""
+
 #. TRN When a print will be finished. %1% is a time of day.
 #, possible-boost-format
 msgid "done at %1%"

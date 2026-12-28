@@ -335,6 +335,10 @@ public:
         return true;
     }
 #endif
+
+#ifdef __WXGTK__
+    void Fit() override;
+#endif
 };
 
 

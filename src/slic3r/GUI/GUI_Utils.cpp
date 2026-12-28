@@ -548,6 +548,19 @@ bool generate_image(const std::string &filename, wxImage &image, wxSize img_size
 
 std::deque<wxDialog*> dialogStack;
 
+#ifdef __WXGTK__
+// wxWindow::Fit() sets the total size. wxGTK shows a hidden window sized that way only once the window
+// manager reports its frame size, and a second report can then shrink it to the placeholder size it had
+// while waiting: a modal dialog of a few pixels. Setting the same size as client size avoids the wait.
+void DPIDialog::Fit()
+{
+    wxDialog::Fit();
+    // Zero while wxGTK has yet to learn the client size; passing that on would collapse the window.
+    if (m_clientWidth > 0 && m_clientHeight > 0)
+        SetClientSize(GetClientSize());
+}
+#endif
+
 void fit_in_display(wxTopLevelWindow& window, wxSize desired_size)
 {
     const auto display_size = wxDisplay(window.GetParent()).GetClientArea();

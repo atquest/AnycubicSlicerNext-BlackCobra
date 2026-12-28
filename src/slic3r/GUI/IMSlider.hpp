@@ -2,6 +2,7 @@
 #define slic3r_GUI_IMSlider_hpp_
 
 #include "TickCode.hpp"
+#include <optional>
 #include <cstddef>
 #include <functional>
 #include <array>
@@ -160,10 +161,11 @@ protected:
     // Draws the time of each layer as a bar that grows to the left, next to the height of the layer on the slider.
     void draw_layer_bars(const ImRect& bars, const ImRect& slideable_region);
     void draw_custom_label_block(const ImVec2 anchor, CustomGCode::Type type);
-    void draw_ticks(const ImRect& slideable_region);
-    void draw_tick_on_mouse_position(const ImRect& slideable_region);
-    void show_tooltip(const TickCode& tick); //menu
-    void show_tooltip(const std::string tooltip); //menu
+    void draw_ticks(const ImRect& slideable_region, float label_right, float tooltip_right);
+    void draw_tick_on_mouse_position(const ImRect& slideable_region, float tooltip_right);
+    void show_tooltip(const TickCode& tick, float right); //menu
+    // To the left of `right` when given, so that it does not cover the layers around the mouse. Otherwise next to the mouse.
+    void show_tooltip(const std::string tooltip, std::optional<float> right = std::nullopt); //menu
     bool vertical_slider(const char* str_id, int* higher_value, int* lower_value,
         const std::vector<std::string>& higher_label, const std::vector<std::string>& lower_label,
         int v_min, int v_max, const ImVec2& size,

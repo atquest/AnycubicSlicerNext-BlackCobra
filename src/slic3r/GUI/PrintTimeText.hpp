@@ -10,6 +10,8 @@ namespace Slic3r::GUI {
 // Texts about print times, shared by the preview and the top bar. All return translated UTF-8.
 
 std::string duration_text(double seconds);
+// The same, with seconds below an hour: "53 min 49 s". For parts of a print.
+std::string exact_duration_text(double seconds);
 std::string clock_text(std::time_t time);
 // "done at 13:14", with the day when it is not today.
 std::string finish_text(const PrintTime::FinishTime& finish);

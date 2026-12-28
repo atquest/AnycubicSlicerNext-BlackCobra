@@ -138,17 +138,18 @@ void PlateTimeStatus::on_paint(wxPaintEvent&)
 
     const wxSize size        = GetClientSize();
     const int    line_height = FromDIP(2);
-    const int    text_bottom = size.y - line_height - FromDIP(2);
+    // As high as the buttons next to it, see SideButton.
+    const int    button_height = FromDIP(24);
 
     dc.SetFont(Label::Head_12);
     dc.SetTextForeground(title_colour(m_data.state));
     const int title_height = dc.GetTextExtent(m_title).y;
     if (m_detail.empty()) {
-        dc.DrawText(m_title, 0, std::max(0, (text_bottom - title_height) / 2));
+        dc.DrawText(m_title, 0, std::max(0, (button_height - title_height) / 2));
     } else {
         dc.SetFont(Label::Body_10);
         const int detail_height = dc.GetTextExtent(m_detail).y;
-        const int top           = std::max(0, (text_bottom - title_height - detail_height) / 2);
+        const int top           = std::max(0, (button_height - title_height - detail_height) / 2);
         dc.SetTextForeground(wxColour("#D0D4D6"));
         dc.DrawText(m_detail, 0, top + title_height);
         dc.SetFont(Label::Head_12);

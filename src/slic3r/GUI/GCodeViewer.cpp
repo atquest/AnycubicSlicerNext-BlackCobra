@@ -72,6 +72,7 @@
 #include <wx/slider.h>
 #include "libslic3r/PrintConfig.hpp"
 #include "libslic3r/PrintTime.hpp"
+#include "slic3r/GUI/PrintTimeText.hpp"
 #include "slic3r/GUI/TimePanel.hpp"
 #include "slic3r/GUI/Event.hpp"
 #include <string_view>
@@ -3762,7 +3763,7 @@ void GCodeViewer::render_all_plates_stats(const std::vector<const GCodeProcessor
         ImGui::SameLine();
         imgui.text(_u8L("Total time") + ":");
         ImGui::SameLine();
-        imgui.text(short_time(get_time_dhms(total_time_all_plates)));
+        imgui.text(exact_duration_text(total_time_all_plates));
 
         ImGui::Dummy({ window_padding, window_padding });
         ImGui::SameLine();
@@ -4073,12 +4074,16 @@ float GCodeViewer::render_time_panel(int canvas_width, int right_margin)
     // As wide as the legend, unless that does not fit: the total time has to stay in view.
     const float right  = float(canvas_width - right_margin * m_scale);
     const float width  = std::max(std::min(m_legend_width, right - 4.0f * m_scale), TimePanel::min_width(m_scale));
-    const float height = m_time_panel.render(*wxGetApp().imgui(), *plater, data, right, 4.0f * m_scale, width, m_scale);
+    // On a narrow canvas the panel reaches the button that folds the sidebar: stay below it.
+    const GLCanvas3D& canvas     = *plater->get_current_canvas3D();
+    const bool        on_button  = canvas.is_collapse_toolbar_on_left() && right - width < canvas.get_collapse_toolbar_width();
+    const float       top        = 4.0f * m_scale + (on_button ? canvas.get_collapse_toolbar_height() : 0.0f);
+    const float height = m_time_panel.render(*wxGetApp().imgui(), *plater, data, right, top, width, m_scale);
     if (m_time_panel_left != right - width) {
         m_time_panel_left = right - width;
         wxGetApp().imgui()->set_requires_extra_frame();
     }
-    return height > 0.0f ? height + 4.0f * m_scale : 0.0f;
+    return height > 0.0f ? height + top : 0.0f;
 }
 
 void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canvas_height, int right_margin)
@@ -4624,6 +4629,35 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
     }
 
 
+    auto option_move_type = [](libvgcode::EOptionType type) -> std::optional<libvgcode::EMoveType> {
+        switch (type) {
+        case libvgcode::EOptionType::Wipes:         { return libvgcode::EMoveType::Wipe; }
+        case libvgcode::EOptionType::Retractions:   { return libvgcode::EMoveType::Retract; }
+        case libvgcode::EOptionType::Unretractions: { return libvgcode::EMoveType::Unretract; }
+        case libvgcode::EOptionType::Seams:         { return libvgcode::EMoveType::Seam; }
+        case libvgcode::EOptionType::ToolChanges:   { return libvgcode::EMoveType::ToolChange; }
+        default:                                    { return std::nullopt; }
+        }
+    };
+    auto option_time = [this, option_move_type, current_time_mode](libvgcode::EOptionType type) {
+        // Toolchange delays are injected via synchronize() and are not attributed to ToolChange move vertices.
+        if (type == libvgcode::EOptionType::ToolChanges)
+            return m_print_statistics.total_filament_load_time + m_print_statistics.total_filament_unload_time + m_print_statistics.total_tool_change_time;
+        const std::optional<libvgcode::EMoveType> move_type = option_move_type(type);
+        return move_type ? m_move_type_times[static_cast<size_t>(*move_type)][current_time_mode] : 0.0f;
+    };
+    auto option_label = [](libvgcode::EOptionType type) -> std::string {
+        switch (type) {
+        case libvgcode::EOptionType::Travels:       { return _u8L("Travel"); }
+        case libvgcode::EOptionType::Seams:         { return _u8L("Seams"); }
+        case libvgcode::EOptionType::Retractions:   { return _u8L("Retract"); }
+        case libvgcode::EOptionType::Unretractions: { return _u8L("Unretract"); }
+        case libvgcode::EOptionType::ToolChanges:   { return _u8L("Filament changes"); }
+        case libvgcode::EOptionType::Wipes:         { return _u8L("Wipe"); }
+        default:                                    { return {}; }
+        }
+    };
+
     // extrusion paths section -> title
     ImGui::Dummy({ window_padding, window_padding });
     ImGui::SameLine();
@@ -4639,7 +4673,7 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
             if (static_cast<size_t>(role) < libvgcode::GCODE_EXTRUSION_ROLES_COUNT) {
                 labels.push_back(_u8L(ExtrusionEntity::role_to_string(convert(role))));
                 auto [time, percent] = role_time_and_percent(role);
-                times.push_back((time > 0.0f) ? short_time(get_time_dhms(time)) : "");
+                times.push_back((time > 0.0f) ? exact_duration_text(time) : "");
                 if (percent == 0) // ORCA remove % symbol from rows
                     ::sprintf(buffer, "0");
                 else
@@ -4656,7 +4690,7 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
         //BBS: get travel time and percent
         {
             auto [time, percent] = travel_time_and_percent();
-            travel_time = (time > 0.0f) ? short_time(get_time_dhms(time)) : "";
+            travel_time = (time > 0.0f) ? exact_duration_text(time) : "";
             if (percent == 0) // ORCA remove % symbol from rows
                 ::sprintf(buffer, "0");
             else
@@ -4672,8 +4706,18 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
             used_filaments_weight.push_back(travel_moves);
         }
 
+        // The columns also have to fit the rows of the travels and the other options.
+        std::vector<std::string> all_labels = labels;
+        std::vector<std::string> all_times  = times;
+        all_times.push_back(travel_time);
+        for (libvgcode::EOptionType option : m_viewer.get_options()) {
+            all_labels.push_back(option_label(option));
+            if (const float time = option_time(option); time > 0.0f)
+                all_times.push_back(exact_duration_text(time));
+        }
+
         // ORCA use % symbol for percentage and use "Usage" for "Used filaments"
-        offsets = calculate_offsets({ {_u8L("Line Type"), labels}, {_u8L("Time"), times}, {"%", percents}, {"", used_filaments_length}, {"", used_filaments_weight}, {_u8L("Display"), {""}}}, icon_size);
+        offsets = calculate_offsets({ {_u8L("Line Type"), all_labels}, {_u8L("Time"), all_times}, {"%", percents}, {"", used_filaments_length}, {"", used_filaments_weight}, {_u8L("Display"), {""}}}, icon_size);
         percents.pop_back();
         append_headers({{_u8L("Line Type"), offsets[0]}, {_u8L("Time"), offsets[1]}, {"%", offsets[2]}, {_u8L("Usage"), offsets[3]}, {_u8L("Display"), offsets[5]}});
         break;
@@ -4774,30 +4818,16 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
     default: { break; }
     }
 
-    auto append_option_item = [this, append_item, current_time_mode, total_estimated_time, &format_compact_count, &format_percent, &format_distance](libvgcode::EOptionType type, std::vector<float> offsets) {
+    auto append_option_item = [this, append_item, option_move_type, option_time, option_label, total_estimated_time, &format_compact_count, &format_percent, &format_distance](libvgcode::EOptionType type, std::vector<float> offsets) {
         const bool full_layout = offsets.size() > 4;
-        auto option_stats = [this, current_time_mode, total_estimated_time, &format_compact_count, &format_percent, &format_distance, full_layout](libvgcode::EOptionType option_type) -> std::array<std::string, 4> {
-            libvgcode::EMoveType move_type;
-            bool has_move_type = true;
-            switch (option_type) {
-            case libvgcode::EOptionType::Wipes:         { move_type = libvgcode::EMoveType::Wipe; break; }
-            case libvgcode::EOptionType::Retractions:   { move_type = libvgcode::EMoveType::Retract; break; }
-            case libvgcode::EOptionType::Unretractions: { move_type = libvgcode::EMoveType::Unretract; break; }
-            case libvgcode::EOptionType::Seams:         { move_type = libvgcode::EMoveType::Seam; break; }
-            case libvgcode::EOptionType::ToolChanges:   { move_type = libvgcode::EMoveType::ToolChange; break; }
-            default:                                    { has_move_type = false; break; }
-            }
-
-            if (!has_move_type)
+        auto option_stats = [this, option_move_type, option_time, total_estimated_time, &format_compact_count, &format_percent, &format_distance, full_layout](libvgcode::EOptionType option_type) -> std::array<std::string, 4> {
+            const std::optional<libvgcode::EMoveType> move_type = option_move_type(option_type);
+            if (!move_type)
                 return { "", "", "", "" };
 
-            const size_t move_type_idx = static_cast<size_t>(move_type);
-            float time = m_move_type_times[move_type_idx][current_time_mode];
-            if (option_type == libvgcode::EOptionType::ToolChanges) {
-                // Toolchange delays are injected via synchronize() and are not attributed to ToolChange move vertices.
-                time = m_print_statistics.total_filament_load_time + m_print_statistics.total_filament_unload_time + m_print_statistics.total_tool_change_time;
-            }
-            const std::string time_text = full_layout && time > 0.0f ? short_time(get_time_dhms(time)) : "";
+            const size_t move_type_idx = static_cast<size_t>(*move_type);
+            const float time = option_time(option_type);
+            const std::string time_text = full_layout && time > 0.0f ? exact_duration_text(time) : "";
             const std::string percent_text = full_layout && total_estimated_time > 0.0f ? format_percent(time / total_estimated_time) : "";
             const float seam_distance = m_print_statistics.total_seam_gap_distance + m_print_statistics.total_seam_scarf_distance;
             const float distance = (option_type == libvgcode::EOptionType::Seams && seam_distance > 0.0f) ? seam_distance : m_move_type_distances[move_type_idx];
@@ -4829,31 +4859,31 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
         const bool visible = m_viewer.is_option_visible(type);
         if (type == libvgcode::EOptionType::Travels) {
             //BBS: only display travel time in FeatureType view
-            append_option_item_with_type(type, libvgcode::convert(m_viewer.get_option_color(libvgcode::EOptionType::Travels)), _u8L("Travel"), visible, "", "", "", "");
+            append_option_item_with_type(type, libvgcode::convert(m_viewer.get_option_color(libvgcode::EOptionType::Travels)), option_label(type), visible, "", "", "", "");
         }
         else if (type == libvgcode::EOptionType::Seams) {
             const auto option_values = option_stats(type);
-            append_option_item_with_type(type, libvgcode::convert(m_viewer.get_option_color(libvgcode::EOptionType::Seams)), _u8L("Seams"), visible,
+            append_option_item_with_type(type, libvgcode::convert(m_viewer.get_option_color(libvgcode::EOptionType::Seams)), option_label(type), visible,
                 option_values[0], option_values[1], option_values[2], option_values[3]);
         }
         else if (type == libvgcode::EOptionType::Retractions) {
             const auto option_values = option_stats(type);
-            append_option_item_with_type(type, libvgcode::convert(m_viewer.get_option_color(libvgcode::EOptionType::Retractions)), _u8L("Retract"), visible,
+            append_option_item_with_type(type, libvgcode::convert(m_viewer.get_option_color(libvgcode::EOptionType::Retractions)), option_label(type), visible,
                 option_values[0], option_values[1], option_values[2], option_values[3]);
         }
         else if (type == libvgcode::EOptionType::Unretractions) {
             const auto option_values = option_stats(type);
-            append_option_item_with_type(type, libvgcode::convert(m_viewer.get_option_color(libvgcode::EOptionType::Unretractions)), _u8L("Unretract"), visible,
+            append_option_item_with_type(type, libvgcode::convert(m_viewer.get_option_color(libvgcode::EOptionType::Unretractions)), option_label(type), visible,
                 option_values[0], option_values[1], option_values[2], option_values[3]);
         }
         else if (type == libvgcode::EOptionType::ToolChanges) {
             const auto option_values = option_stats(type);
-            append_option_item_with_type(type, libvgcode::convert(m_viewer.get_option_color(libvgcode::EOptionType::ToolChanges)), _u8L("Filament changes"), visible,
+            append_option_item_with_type(type, libvgcode::convert(m_viewer.get_option_color(libvgcode::EOptionType::ToolChanges)), option_label(type), visible,
                 option_values[0], option_values[1], option_values[2], option_values[3]);
         }
         else if (type == libvgcode::EOptionType::Wipes) {
             const auto option_values = option_stats(type);
-            append_option_item_with_type(type, libvgcode::convert(m_viewer.get_option_color(libvgcode::EOptionType::Wipes)), _u8L("Wipe"), visible,
+            append_option_item_with_type(type, libvgcode::convert(m_viewer.get_option_color(libvgcode::EOptionType::Wipes)), option_label(type), visible,
                 option_values[0], option_values[1], option_values[2], option_values[3]);
         }
     };
@@ -5017,7 +5047,7 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
         ImGui::SameLine();
         imgui.text(_u8L("Total time") + ":");
         ImGui::SameLine();
-        imgui.text(short_time(get_time_dhms(time_mode.time)));
+        imgui.text(exact_duration_text(time_mode.time));
         break;
     }
     case libvgcode::EViewType::ColorPrint: {
@@ -5250,7 +5280,7 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
             add_swatch(draw_list, { pos.x + 1.0f, pos.y + 1.0f }, { pos.x + icon_size - 1.0f, pos.y + icon_size - 1.0f }, color2);
 
             ImGui::SameLine(offsets[0]);
-            imgui.text(short_time(get_time_dhms(times.second - times.first)));
+            imgui.text(exact_duration_text(times.second - times.first));
         };
 
         auto append_print = [&imgui, imperial_units](const ColorRGBA& color, const std::array<float, 4>& offsets, const Times& times, std::pair<double, double> used_filament) {
@@ -5265,9 +5295,9 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
             add_swatch(draw_list, { pos.x + 1.0f, pos.y + 1.0f }, { pos.x + icon_size - 1.0f, pos.y + icon_size - 1.0f }, color);
 
             ImGui::SameLine(offsets[0]);
-            imgui.text(short_time(get_time_dhms(times.second)));
+            imgui.text(exact_duration_text(times.second));
             ImGui::SameLine(offsets[1]);
-            imgui.text(short_time(get_time_dhms(times.first)));
+            imgui.text(exact_duration_text(times.first));
             if (used_filament.first > 0.0f) {
                 char buffer[64];
                 ImGui::SameLine(offsets[2]);
@@ -5291,7 +5321,7 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
                 case PartialTime::EType::Pause:       { labels.push_back(_u8L("Pause")); break; }
                 case PartialTime::EType::ColorChange: { labels.push_back(_u8L("Color change")); break; }
                 }
-                times.push_back(short_time(get_time_dhms(item.times.second)));
+                times.push_back(exact_duration_text(item.times.second));
             }
 
             std::string longest_used_filament_string;
@@ -5323,7 +5353,7 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
             //    case PartialTime::EType::Pause: {
             //        imgui.text(_u8L("Pause"));
             //        ImGui::SameLine(offsets[0]);
-            //        imgui.text(short_time(get_time_dhms(item.times.second - item.times.first)));
+            //        imgui.text(exact_duration_text(item.times.second - item.times.first));
             //        break;
             //    }
             //    case PartialTime::EType::ColorChange: {
@@ -5536,7 +5566,7 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
                     custom_gcode_time += layer_times[i];
                 }
             }
-            imgui.text(short_time(get_time_dhms(custom_gcode_time)));
+            imgui.text(exact_duration_text(custom_gcode_time));
 
         }
     }
@@ -5549,7 +5579,7 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
         std::vector<std::string> time_strs;
         for (size_t i = 0; i < m_print_statistics.modes.size(); ++i) {
             if (m_print_statistics.modes[i].time > 0.0f) {
-                const std::string time_str = short_time(get_time_dhms(m_print_statistics.modes[i].time));
+                const std::string time_str = exact_duration_text(m_print_statistics.modes[i].time);
                 const auto it = std::find(time_strs.begin(), time_strs.end(), time_str);
                 if (it == time_strs.end())
                     time_strs.emplace_back(time_str);
@@ -5625,13 +5655,13 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
         ImGui::SameLine();
         imgui.text(prepare_str + ":");
         ImGui::SameLine(max_len);
-        imgui.text(short_time(get_time_dhms(time_mode.prepare_time)));
+        imgui.text(exact_duration_text(time_mode.prepare_time));
     }
     ImGui::Dummy({ window_padding, window_padding });
     ImGui::SameLine();
     imgui.text(print_str + ":");
     ImGui::SameLine(max_len);
-    imgui.text(short_time(get_time_dhms(time_mode.time - time_mode.prepare_time)));
+    imgui.text(exact_duration_text(time_mode.time - time_mode.prepare_time));
 
     auto show_mode_button = [this, &imgui, can_show_mode_button](const std::string& label, libvgcode::ETimeMode mode) {
         if (can_show_mode_button(mode)) {
