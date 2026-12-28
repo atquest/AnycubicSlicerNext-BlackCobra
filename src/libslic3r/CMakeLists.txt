@@ -115,6 +115,8 @@ set(lisbslic3r_sources
     Config.hpp
     ConnectedBodies.cpp
     ConnectedBodies.hpp
+    BrickLayers.cpp
+    BrickLayers.hpp
     ContourZ.cpp
     CustomGCode.cpp
     CustomGCode.hpp

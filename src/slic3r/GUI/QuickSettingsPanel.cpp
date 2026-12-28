@@ -251,6 +251,8 @@ void QuickSettingsPanel::rebuild()
     add_row(sizer, "brim_type", _L("Brim"), false);
     add_row(sizer, "brim_width", _L("Brim width"), false, true);
     add_row(sizer, "ironing_type", _L("Ironing"), false);
+    add_row(sizer, "zaa_enabled", _L("Z contouring"), false);
+    add_row(sizer, "brick_layers", _L("Brick layers"), false);
     add_pinned(sizer);
     m_content->SetSizer(sizer);
     GetSizer()->Add(m_content, 0, wxEXPAND);

@@ -107,7 +107,8 @@ bool only_goal_changes(const std::vector<std::string>& changed_keys, const Dynam
 const std::vector<std::string>& fixed_keys()
 {
     static const std::vector<std::string> keys{LAYER_HEIGHT, WALLS,       "sparse_infill_pattern", INFILL,        "enable_support",
-                                               "support_type", "brim_type", "brim_width",            "ironing_type"};
+                                               "support_type", "brim_type", "brim_width",            "ironing_type",
+                                               "zaa_enabled",  "brick_layers"};
     return keys;
 }
 

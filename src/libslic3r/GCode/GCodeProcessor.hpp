@@ -425,6 +425,9 @@ inline constexpr float DEFAULT_FILAMENT_DENSITY = 1.245f;
         // machine frame and should not be compared against `printable_height`
         // (which lives in the build-volume frame).
         bool machine_frame_transform_active{ false };
+        // Some walls lie above their layer (brick layers), so the height of a toolpath does not tell the height
+        // of its layer. The moves carry that in print_z then.
+        bool walls_above_layer{ false };
         SettingsIds settings_ids;
         size_t filaments_count;
         bool backtrace_enabled;
@@ -552,6 +555,7 @@ inline constexpr float DEFAULT_FILAMENT_DENSITY = 1.245f;
             belt_tilt_angle = std::forward<Other>(other).belt_tilt_angle;
             belt_z_origin = std::forward<Other>(other).belt_z_origin;
             machine_frame_transform_active = std::forward<Other>(other).machine_frame_transform_active;
+            walls_above_layer = std::forward<Other>(other).walls_above_layer;
 #if ENABLE_GCODE_VIEWER_STATISTICS
             time = std::forward<Other>(other).time;
 #endif
@@ -658,6 +662,9 @@ inline constexpr float DEFAULT_FILAMENT_DENSITY = 1.245f;
         static const std::string VFlush_End_Tag;
         static const std::string External_Purge_Tag;
     public:
+        // Written before the first layer of a print with walls above their layer (brick layers).
+        static const std::string Walls_Above_Layer_Tag;
+
         // Size of the blocks the post-processing passes write the G-code in
         static constexpr size_t Output_Block_Size = 65536;
 

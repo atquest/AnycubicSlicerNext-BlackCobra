@@ -6002,6 +6002,16 @@ void PrintConfigDef::init_fff_params()
                      "Using lightning infill together with this option is not recommended as there is limited infill to anchor the extra perimeters to.");
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionBool(false));
+
+    def = this->add("brick_layers", coBool);
+    def->label = L("Brick layers");
+    def->category = L("Strength");
+    def->tooltip = L("Moves every second wall, counted from the outer wall, up by half a layer. The seams between the layers then no longer lie at the same height in all walls, like in brickwork. This is meant to make a print stronger between its layers.\n\n"
+                     "The outer wall stays as it is. At least two walls are needed, three or more make better use of it. Slopes, overhangs and the walls below top surfaces are printed as usual.\n\n"
+                     "Has no effect when one and a half times the layer height is more than the nozzle diameter, in layers with more than one filament, in spiral vase mode, or when purging into the object.\n\n"
+                     "Experimental: try it on a small print first.");
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(false));
     
     def = this->add("post_process", coStrings);
     def->label = L("Post-processing Scripts");
