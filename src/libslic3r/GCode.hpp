@@ -940,7 +940,8 @@ protected:
     unsigned int m_toolchange_count;
     coordf_t m_nominal_z;
     // Brick layers: top of the last raised wall, and whether the nozzle still is at that height.
-    double   m_raised_walls_z = 0.;
+    // The lowest value means that there is none: the layers of a belt printer can lie below zero.
+    double   m_raised_walls_z = std::numeric_limits<double>::lowest();
     bool     m_at_raised_wall = false;
     // Mixed-color sublayer state. Non-zero only while emitting a mixed slot's sub-layer:
     // scales extrusion flow to the sub-layer's share of the nominal layer height, and

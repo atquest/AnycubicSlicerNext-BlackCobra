@@ -365,6 +365,16 @@ bool brick_layers_possible(const PrintObject &object)
     return !config.spiral_mode && !config.belt_printer && !object.config().flush_into_infill && !object.config().flush_into_objects;
 }
 
+bool has_brick_layers(const PrintObject &object)
+{
+    if (!brick_layers_possible(object))
+        return false;
+    for (size_t region_id = 0; region_id < object.num_printing_regions(); ++region_id)
+        if (object.printing_region(region_id).config().brick_layers)
+            return true;
+    return false;
+}
+
 std::string brick_layers_obstacle(const Print &print)
 {
     for (const PrintObject *object : print.objects())
@@ -391,10 +401,7 @@ bool is_raised_wall(const ExtrusionEntity &entity)
 
 void make_brick_layers(PrintObject &object, const std::function<void()> &throw_if_canceled)
 {
-    bool enabled = false;
-    for (size_t region_id = 0; region_id < object.num_printing_regions(); ++region_id)
-        enabled |= object.printing_region(region_id).config().brick_layers.value;
-    if (!enabled || !brick_layers_possible(object) || object.layer_count() < 3)
+    if (!has_brick_layers(object) || object.layer_count() < 3)
         return;
 
     const PrintConfig &config = object.print()->config();

@@ -172,6 +172,7 @@ const std::string GCodeProcessor::Flush_Start_Tag = " FLUSH_START";
 const std::string GCodeProcessor::Flush_End_Tag = " FLUSH_END";
 const std::string GCodeProcessor::VFlush_Start_Tag = " VFLUSH_START";
 const std::string GCodeProcessor::VFlush_End_Tag  = " VFLUSH_END";
+const std::string GCodeProcessor::Walls_Above_Layer_Tag = " WALLS_ABOVE_LAYER";
 
 //Orca: External device purge tag
 const std::string GCodeProcessor::External_Purge_Tag = " EXTERNAL_PURGE";
@@ -2826,6 +2827,7 @@ void GCodeProcessorResult::reset() {
     timelapse_warning_code = 0;
     printable_height = 0.0f;
     machine_frame_transform_active = false;
+    walls_above_layer = false;
     belt_tilt_angle = 0.f;
     belt_z_origin   = 0.f;
     settings_ids.reset();
@@ -4621,11 +4623,16 @@ void GCodeProcessor::process_tags(const std::string_view comment, bool producers
         return;
     }
 
-    // ;Z: -- the layer Z tag non-BBL printers write.  Only read on a belt printer,
-    // where the preview labels its layers with it (GCodeViewer::load_as_gcode);
-    // elsewhere print_z stays unset, as it always was, so nothing downstream of
-    // it changes for other printers.
-    if (m_belt_printer && boost::starts_with(comment, "Z:")) {
+    if (comment == Walls_Above_Layer_Tag) {
+        m_result.walls_above_layer = true;
+        return;
+    }
+
+    // ;Z: -- the layer Z tag non-BBL printers write.  Only read on a belt printer
+    // and in a print with walls above their layer, where the preview labels its
+    // layers with it (GCodeViewer::load_as_gcode); elsewhere print_z stays unset,
+    // as it always was, so nothing downstream of it changes for other prints.
+    if ((m_belt_printer || m_result.walls_above_layer) && boost::starts_with(comment, "Z:")) {
         m_print_z = get_z_height(comment);
         return;
     }

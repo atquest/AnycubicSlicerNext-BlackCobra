@@ -4382,6 +4382,9 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
         file.write_format("\n");
     }
 
+    if (std::any_of(print.objects().begin(), print.objects().end(), [](const PrintObject *object) { return has_brick_layers(*object); }))
+        file.write_format(";%s\n", GCodeProcessor::Walls_Above_Layer_Tag.c_str());
+
     file.write_format("; EXECUTABLE_BLOCK_START\n");
 
     // Set for every printer, as the object label comments use these ids too.
@@ -4687,7 +4690,7 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
                 }
                 print.throw_if_canceled();
                 // The next object starts from the bed again.
-                m_raised_walls_z = 0.;
+                m_raised_walls_z = std::numeric_limits<double>::lowest();
                 m_at_raised_wall = false;
                 this->set_origin(unscale((*print_object_instance_sequential_active)->shift));
                 this->on_set_origin((*print_object_instance_sequential_active)->print_object,

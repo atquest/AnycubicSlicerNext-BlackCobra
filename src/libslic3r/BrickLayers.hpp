@@ -26,6 +26,9 @@ constexpr double BRICK_LAYERS_HIGHEST_BEAD = 1.5;
 // False when something else in the settings of the object rules out walls that stick out above their layer.
 bool brick_layers_possible(const PrintObject &object);
 
+// Whether brick layers are on for some part of the object, and possible.
+bool has_brick_layers(const PrintObject &object);
+
 // Why brick layers are on for some object without having any effect there. Empty when there is no such object.
 std::string brick_layers_obstacle(const Print &print);
 

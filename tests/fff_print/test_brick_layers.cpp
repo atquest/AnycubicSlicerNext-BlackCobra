@@ -5,6 +5,7 @@
 #include "libslic3r/BrickLayers.hpp"
 #include "libslic3r/ExtrusionEntity.hpp"
 #include "libslic3r/ExtrusionEntityCollection.hpp"
+#include "libslic3r/GCode/GCodeProcessor.hpp"
 #include "libslic3r/GCodeReader.hpp"
 #include "libslic3r/Layer.hpp"
 #include "libslic3r/Line.hpp"
@@ -15,6 +16,7 @@
 #include "libslic3r/libslic3r.h"
 
 #include "test_helpers.hpp"
+#include "test_utils.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -248,6 +250,31 @@ TEST_CASE("A raised wall is not interrupted for less than a line width", "[Brick
         }
     }
     CHECK(parts > 0);
+}
+
+TEST_CASE("The preview knows the height of a layer with raised walls", "[BrickLayers]")
+{
+    const bool on = GENERATE(true, false);
+    CAPTURE(on);
+    Print print;
+    init_and_process_print({cube(20)}, print, brick_config(on));
+    GCodeProcessorResult result;
+    const ScopedTemporaryFile file(".gcode");
+    print.export_gcode(file.string(), &result, nullptr);
+    CHECK(result.walls_above_layer == on);
+
+    const auto layers = print.objects().front()->layers();
+    int        above = 0;
+    result.all_moves([&](const GCodeProcessorResult::MoveVertex &move) {
+        if (move.type != EMoveType::Extrude || move.extrusion_role != erPerimeter)
+            return true;
+        // Only the setting makes a difference here, without it nothing changes.
+        const double print_z = layers[move.layer_id - 1]->print_z;
+        CHECK_THAT(move.print_z, WithinAbs(on ? print_z : 0., 1e-4));
+        above += move.position.z() > print_z + 0.05;
+        return true;
+    });
+    CHECK((above > 0) == on);
 }
 
 TEST_CASE("Z contouring leaves brick walls alone", "[BrickLayers]")
