@@ -218,11 +218,11 @@ public:
     const std::vector<std::string> get_fonts_names() const { return m_fonts_names; }
     bool push_bold_font();
     bool pop_bold_font();
-    // For a single headline number: digits, Latin letters and the words of a print duration.
     // The characters built into the canvas fonts. The ideographs are only part of it for the languages written with
     // them; any other character is added once a text needs it, see new_frame().
     static ImVector<ImWchar> font_glyph_ranges(const ImWchar* language_ranges, bool cjk, const ImVector<ImWchar>& requested);
 
+    // For a single headline number: digits, Latin letters and the words of a print duration.
     void push_large_bold_font();
     void pop_large_bold_font();
     bool push_font_by_name(std::string font_name);

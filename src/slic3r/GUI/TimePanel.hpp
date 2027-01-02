@@ -2,6 +2,7 @@
 
 #include "libslic3r/Color.hpp"
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -41,6 +42,9 @@ private:
     std::string m_warmup_text;
     bool        m_start_active{false};
     bool        m_warmup_active{false};
+    // The values in use before the typing.
+    std::optional<int> m_start_before;
+    std::optional<int> m_warmup_before;
 };
 
 } // namespace Slic3r::GUI
